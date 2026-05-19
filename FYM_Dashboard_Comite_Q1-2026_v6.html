@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FyM · Comité Financiero Q1 2026 + Abril · Dashboard Ejecutivo v5</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy:#0B2447; --navy2:#19376D; --blue:#576CBC; --pale:#A5D7E8;
+    --green:#2D9A6E; --green-l:#E0F1E9; --amber:#E8A33D; --amber-l:#FBEFD7;
+    --red:#C73E3A; --red-l:#F8E0DF;
+    --gray-d:#3F4451; --gray:#8C92A4; --gray-l:#E6E8EE; --gray-xl:#F7F8FA;
+  }
+  *{font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;}
+  body{background:var(--gray-xl);color:var(--gray-d);font-size:14px;}
+  .navy{color:var(--navy);} .bg-navy{background:var(--navy);} .bg-navy2{background:var(--navy2);}
+  .blue{color:var(--blue);} .bg-blue{background:var(--blue);}
+  .green{color:var(--green);} .bg-green{background:var(--green);} .bg-green-l{background:var(--green-l);}
+  .amber{color:var(--amber);} .bg-amber{background:var(--amber);} .bg-amber-l{background:var(--amber-l);}
+  .red{color:var(--red);} .bg-red{background:var(--red);} .bg-red-l{background:var(--red-l);}
+  .gray-d{color:var(--gray-d);} .gray{color:var(--gray);} .bg-gray-xl{background:var(--gray-xl);} .border-gray-l{border-color:var(--gray-l);}
+  .shadow-soft{box-shadow:0 1px 3px rgba(11,36,71,.05),0 4px 16px rgba(11,36,71,.04);}
+  .nav-item{display:flex;align-items:center;gap:.65rem;padding:.55rem .85rem;border-radius:8px;color:#A5D7E8;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s;}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+  .nav-item.active{background:rgba(45,154,110,.18);color:#fff;border-left:3px solid var(--green);}
+  .nav-group{font-size:9.5px;color:rgba(165,215,232,.55);font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.9rem .85rem .3rem;margin-top:.5rem;}
+  .pill{display:inline-flex;align-items:center;padding:.2rem .55rem;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.02em;}
+  .pill-red{background:var(--red-l);color:var(--red);}
+  .pill-amber{background:var(--amber-l);color:#9b6b1c;}
+  .pill-green{background:var(--green-l);color:var(--green);}
+  .pill-blue{background:#E0E8F7;color:var(--navy2);}
+  .kpi-card{background:white;border-radius:14px;padding:1.25rem;border:1px solid var(--gray-l);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s;}
+  .kpi-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(11,36,71,.08),0 16px 32px rgba(11,36,71,.08);}
+  .kpi-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;}
+  .kpi-card.red::before{background:var(--red);} .kpi-card.amber::before{background:var(--amber);}
+  .kpi-card.green::before{background:var(--green);} .kpi-card.blue::before{background:var(--blue);}
+  .section{padding:2.5rem 2rem 1rem;}
+  .section-title{font-size:11px;color:var(--blue);font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
+  .section-h1{font-size:28px;color:var(--navy);font-weight:800;margin:.3rem 0 .35rem;line-height:1.15;}
+  .section-sub{color:var(--gray);font-size:14px;}
+  .section-bar{width:42px;height:3px;background:var(--green);border-radius:2px;margin-top:.85rem;}
+  .tab{padding:.6rem 1.1rem;border-radius:8px;background:white;border:1px solid var(--gray-l);color:var(--gray-d);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
+  .tab.active{background:var(--navy);color:white;border-color:var(--navy);box-shadow:0 4px 12px rgba(11,36,71,.18);}
+  .tab:hover:not(.active){background:var(--gray-xl);}
+  table.exec{width:100%;font-size:12.5px;border-collapse:collapse;}
+  table.exec th{background:var(--gray-xl);color:var(--gray);text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;font-weight:600;padding:.65rem .85rem;text-align:left;border-bottom:1px solid var(--gray-l);}
+  table.exec td{padding:.7rem .85rem;border-bottom:1px solid var(--gray-l);}
+  table.exec tr:hover td{background:#FBFCFE;}
+  table.exec td.num{text-align:right;font-variant-numeric:tabular-nums;font-feature-settings:'tnum';font-weight:600;color:var(--navy);}
+  table.exec td.delta-pos{color:var(--green);font-weight:700;text-align:right;}
+  table.exec td.delta-neg{color:var(--red);font-weight:700;text-align:right;}
+  .insight-card{border-left:3px solid;padding:.9rem 1.1rem .9rem 1rem;background:white;border-radius:8px;}
+  .insight-card.red{border-left-color:var(--red);}
+  .insight-card.amber{border-left-color:var(--amber);}
+  .insight-card.green{border-left-color:var(--green);}
+  .insight-card.blue{border-left-color:var(--blue);}
+  .scroll-smooth{scroll-behavior:smooth;}
+  .chip{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .65rem;border-radius:6px;background:#F0F3F8;color:var(--navy2);font-size:11.5px;font-weight:600;}
+  .filter-btn{padding:.45rem .85rem;border-radius:6px;font-size:12px;font-weight:600;background:white;color:var(--gray-d);border:1px solid var(--gray-l);cursor:pointer;}
+  .filter-btn.active{background:var(--navy);color:white;border-color:var(--navy);}
+  .decision-row{display:grid;grid-template-columns:32px 1fr 130px 100px 80px;gap:.8rem;align-items:center;padding:.85rem 1rem;border-bottom:1px solid var(--gray-l);font-size:13px;}
+  .decision-row:hover{background:#FBFCFE;}
+  .decision-id{width:28px;height:28px;border-radius:50%;background:var(--green);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;}
+  .heat-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;border:1px solid white;border-radius:4px;color:var(--gray-d);position:relative;}
+  .num-big{font-size:30px;font-weight:800;color:var(--navy);line-height:1;font-variant-numeric:tabular-nums;margin-top:8px;}
+  .num-mid{font-size:22px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;}
+  .label-eyebrow{font-size:10.5px;font-weight:700;color:var(--gray);letter-spacing:.1em;text-transform:uppercase;}
+  ::-webkit-scrollbar{width:8px;height:8px;} ::-webkit-scrollbar-thumb{background:var(--gray-l);border-radius:4px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--gray);}
+  .sticky-nav{position:sticky;top:0;}
+  section{scroll-margin-top:80px;}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+  /* Mobile */
+  .mobile-burger{display:none;position:fixed;top:14px;left:14px;z-index:60;width:42px;height:42px;border-radius:10px;background:var(--navy);border:none;cursor:pointer;padding:11px 9px;flex-direction:column;justify-content:space-between;box-shadow:0 4px 12px rgba(11,36,71,.25);}
+  .mobile-burger span{display:block;height:2px;background:#fff;border-radius:1px;}
+  .mobile-backdrop{display:none;position:fixed;inset:0;background:rgba(11,36,71,.45);z-index:40;}
+  .mobile-backdrop.on{display:block;}
+  @media (max-width:1024px){
+    .mobile-burger{display:flex;}
+    aside{position:fixed !important;top:0;left:0;z-index:50;transform:translateX(-105%);transition:transform .25s ease;}
+    aside.mobile-open{transform:translateX(0);}
+    main{margin-left:0 !important;width:100%;}
+    .lg-only{display:flex !important;flex-wrap:wrap;gap:.4rem;justify-content:flex-end;}
+    header{padding:.85rem 1rem .85rem 4.2rem !important;}
+    header h1{font-size:16px !important;}
+    .section{padding:1.5rem 1rem .8rem;}
+    .section-h1{font-size:22px;}
+  }
+  /* Heatmap legend */
+  .heat-legend{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:var(--gray-xl);border-radius:8px;font-size:11px;}
+  .hl-label{font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.06em;}
+  .hl-chip{padding:3px 9px;border-radius:6px;color:var(--gray-d);font-weight:600;}
+  /* Hero apertura */
+  .hero-card{background:linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);border-radius:18px;padding:2.5rem 2.5rem;color:white;position:relative;overflow:hidden;}
+  .hero-card::before{content:'';position:absolute;top:-50%;right:-10%;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle, rgba(45,154,110,.18) 0%, transparent 70%);}
+  .hero-eyebrow{color:var(--green);font-weight:700;letter-spacing:.18em;font-size:11px;text-transform:uppercase;}
+  .hero-h1{font-size:32px;font-weight:800;color:white;line-height:1.15;margin-top:.7rem;}
+  .hero-sub{color:var(--pale);font-size:15px;margin-top:.8rem;max-width:780px;line-height:1.55;}
+  .view-intro{background:white;border-left:4px solid var(--green);padding:1.1rem 1.3rem;border-radius:8px;margin:1rem 0 1.4rem;}
+  .view-intro .vi-eyebrow{font-size:10px;font-weight:700;color:var(--green);letter-spacing:.12em;text-transform:uppercase;}
+  .view-intro .vi-title{font-size:16px;font-weight:700;color:var(--navy);margin:.2rem 0 .4rem;}
+  .view-intro .vi-text{font-size:13px;color:var(--gray-d);line-height:1.5;}
+  .alert-banner{background:linear-gradient(90deg, var(--red-l) 0%, white 100%);border-left:4px solid var(--red);padding:1rem 1.2rem;border-radius:8px;display:flex;align-items:center;gap:1rem;}
+  .alert-banner .ab-icon{font-size:22px;}
+  /* Aging bars */
+  .aging-bar{display:flex;height:36px;border-radius:8px;overflow:hidden;}
+  .aging-seg{display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:11.5px;transition:opacity .2s;}
+  .aging-seg:hover{opacity:.85;}
+  .kbd-hint{position:fixed;bottom:14px;right:14px;font-size:10.5px;color:var(--gray);background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:6px 10px;border-radius:6px;border:1px solid var(--gray-l);z-index:20;}
+  @media (max-width:768px){.kbd-hint{display:none;}}
+  @media print{
+    aside,.mobile-burger,.mobile-backdrop,header .lg-only,.kbd-hint{display:none !important;}
+    main{width:100%;} .section{break-inside:avoid;}
+  }
+
+  /* === Modo Edición === */
+  body.edit-mode [data-editable]{background:#FFF9E6 !important;outline:1px dashed var(--amber);outline-offset:2px;border-radius:3px;cursor:text;}
+  body.edit-mode [data-editable]:hover{background:#FFF1C2 !important;outline-color:var(--green);}
+  body.edit-mode [data-editable]:focus{background:#FEF3D4 !important;outline:2px solid var(--green);}
+  .edit-pill{position:fixed;top:75px;right:20px;background:var(--amber);color:white;padding:.4rem .8rem;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.05em;z-index:35;display:none;box-shadow:0 4px 12px rgba(232,163,61,.4);}
+  body.edit-mode .edit-pill{display:block;animation:editpulse 1.4s infinite;}
+  @keyframes editpulse{0%,100%{opacity:1;}50%{opacity:.7;}}
+  /* === Filtros de vista — NO ocultan secciones (arquitectura restaurada).
+     Los botones YTD/Q1/Abril SOLO reescriben dinámicamente: KPIs del resumen,
+     título del header, insights y estado del negocio. Las 11 secciones (incluidas
+     las 3 vistas comparativas Q1 vs Q1, Mar vs Abr, Abr vs Abr) permanecen
+     siempre disponibles para la navegación libre del comité. */
+  /* Highlight visual de la sección de foco según vista activa */
+  body[data-active-view="q1"] #vista1{outline:2px solid var(--green);outline-offset:-2px;border-radius:8px;}
+  body[data-active-view="apr"] #vista2,
+  body[data-active-view="apr"] #vista3{outline:2px solid var(--green);outline-offset:-2px;border-radius:8px;}
+  /* Toast */
+  .view-toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:.5rem 1rem;border-radius:6px;font-size:12px;font-weight:600;z-index:35;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 4px 16px rgba(11,36,71,.25);}
+  .view-toast.show{opacity:1;}
+</style></head><body class="scroll-smooth">
+
+<div class="flex min-h-screen">
+  <aside class="bg-navy text-white w-64 flex-shrink-0 sticky-nav" style="height:100vh;overflow-y:auto;">
+    <div class="px-5 pt-6 pb-5 border-b" style="border-color:rgba(255,255,255,.08);">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-lg bg-green flex items-center justify-center text-white font-bold">F</div>
+        <div>
+          <div class="text-white font-bold text-base leading-tight">FyM</div>
+          <div class="text-xs" style="color:var(--pale);">Financial Control</div>
+        </div>
+      </div>
+      <div class="mt-4">
+        <div class="label-eyebrow" style="color:var(--pale);">Comité financiero</div>
+        <div class="text-white font-bold text-lg mt-1">Q1 2026 + Abril</div>
+        <div class="text-xs" style="color:var(--pale);">Dashboard ejecutivo v5</div>
+      </div>
+    </div>
+    <nav class="px-3 py-3" id="sidenav">
+      <a class="nav-item active" data-target="apertura" data-views="ytd q1 apr">🎯  Apertura del comité</a>
+      <a class="nav-item" data-target="resumen" data-views="ytd q1 apr">📊  Resumen ejecutivo</a>
+      <a class="nav-item" data-target="desempeno" data-views="ytd q1">📈  Desempeño financiero</a>
+      <div class="nav-group">Vistas comparativas</div>
+      <a class="nav-item" data-target="vista1" data-views="q1">①  Q1 2025 vs Q1 2026</a>
+      <a class="nav-item" data-target="vista2" data-views="apr">②  Marzo vs Abril 2026</a>
+      <a class="nav-item" data-target="vista3" data-views="apr">③  Abril 2025 vs Abril 2026</a>
+      <div class="nav-group">Análisis específicos</div>
+      <a class="nav-item" data-target="cartera" data-views="ytd apr">💼  Cartera abril 2026</a>
+      <a class="nav-item" data-target="gastos" data-views="ytd q1">🔍  Análisis de gastos</a>
+      <a class="nav-item" data-target="liquidez" data-views="ytd q1 apr">💧  Liquidez & Balance</a>
+      <div class="nav-group">Gobernanza</div>
+      <a class="nav-item" data-target="riesgos" data-views="ytd q1 apr">⚠️  Riesgos & Hallazgos</a>
+      <a class="nav-item" data-target="plan" data-views="ytd q1 apr">🎯  Plan Q2 & Decisiones</a>
+    </nav>
+    <div class="px-5 mt-4 pb-6">
+      <div class="rounded-lg p-3" style="background:rgba(255,255,255,.06);">
+        <div class="label-eyebrow" style="color:var(--pale);">Empresa</div>
+        <div class="text-white font-semibold mt-1">FYM Technology SAS</div>
+        <div class="text-xs mt-1" style="color:var(--pale);">NIT 900.306.823-4</div>
+        <div class="text-xs mt-2" style="color:var(--pale);">CIIU 6202 · Bogotá</div>
+      </div>
+      <div class="text-xs mt-4" style="color:var(--pale);">19 may 2026 · Confidencial</div>
+    </div>
+  </aside>
+
+  <main class="flex-1 min-w-0">
+    <header class="bg-white border-b border-gray-l px-8 py-4 flex items-center justify-between flex-wrap gap-3" style="position:sticky;top:0;z-index:30;">
+      <div>
+        <div class="text-xs gray font-semibold uppercase tracking-wider">Dashboard ejecutivo · Comité financiero</div>
+        <h1 class="text-xl font-bold navy mt-0.5">FyM · Resultados Q1 2026 + Update Abril</h1>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap lg-only">
+        <span class="text-xs gray font-semibold mr-2">Vista periodo:</span>
+        <button class="filter-btn active" data-view="ytd">YTD Abril</button>
+        <button class="filter-btn" data-view="q1">Q1 2026</button>
+        <button class="filter-btn" data-view="apr">Abril (mes)</button>
+        <div class="w-px h-6 bg-gray-l mx-2"></div>
+        <button class="filter-btn flex items-center gap-1" onclick="window.print()">⤓ Imprimir</button>
+        <button class="filter-btn flex items-center gap-1" id="edit-toggle" onclick="toggleEditMode()">&#9998; Editar</button>
+        <button class="filter-btn flex items-center gap-1" id="edit-export" onclick="exportContent()" style="display:none;">&#10515; JSON</button>
+        <button class="filter-btn flex items-center gap-1" id="edit-import" onclick="document.getElementById('edit-file').click()" style="display:none;">&#10514; Cargar</button>
+        <input type="file" id="edit-file" accept="application/json" style="display:none;" onchange="importContent(this)" />
+        <button class="filter-btn flex items-center gap-1" id="edit-reset" onclick="resetContent()" style="display:none;color:var(--red);">&#8634; Resetear</button>
+
+      </div>
+    </header>
+
+    <section id="apertura" data-view="ytd q1 apr" class="section">
+      <div class="hero-card">
+        <div class="hero-eyebrow">Comité financiero · Q1 2026 + Update Abril</div>
+        <h1 class="hero-h1">Seguimiento estratégico del desempeño financiero · Decisiones para el segundo trimestre 2026</h1>
+        <p class="hero-sub">Este comité tiene como objetivo evaluar el desempeño financiero del primer cuatrimestre 2026, validar la sostenibilidad de la operación, anticipar riesgos materiales (cartera, liquidez, márgenes y obligaciones laborales) y definir las decisiones que el cuerpo directivo debe avalar para ajustar el rumbo del segundo trimestre.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-7" style="position:relative;z-index:2;">
+          <div class="rounded-lg p-4" style="background:rgba(255,255,255,.07);backdrop-filter:blur(8px);">
+            <div class="hero-eyebrow">Objetivo general</div>
+            <div class="text-white text-sm mt-2 leading-relaxed">Evaluar resultados, controlar gasto, monitorear liquidez y cartera, detectar riesgos materiales y orientar la asignación de capital del comité directivo para Q2 2026.</div>
+          </div>
+          <div class="rounded-lg p-4" style="background:rgba(255,255,255,.07);backdrop-filter:blur(8px);">
+            <div class="hero-eyebrow">Foco del dashboard</div>
+            <div class="text-white text-sm mt-2 leading-relaxed">Mostrar las cifras relevantes para la toma de decisiones — desempeño, liquidez, cartera, riesgos — con narrativa ejecutiva y trazabilidad a las fuentes contables.</div>
+          </div>
+          <div class="rounded-lg p-4" style="background:rgba(255,255,255,.07);backdrop-filter:blur(8px);">
+            <div class="hero-eyebrow">Cómo interpretarlo</div>
+            <div class="text-white text-sm mt-2 leading-relaxed">Tres vistas comparativas independientes (trimestral, mensual, interanual) más análisis específicos: cartera, gastos, liquidez y riesgos. Cada vista responde a una pregunta de Dirección.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-7">
+        <div class="bg-white rounded-xl p-5 shadow-soft lg:col-span-2">
+          <div class="label-eyebrow">Contexto general del dashboard</div>
+          <div class="font-bold navy text-lg mt-1 mb-3">Qué busca este comité y qué decisiones permite tomar</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="space-y-2"><div class="font-bold navy">Lo que verá hoy</div>
+              <ul class="space-y-1 gray-d" style="list-style:disc inside;line-height:1.55;">
+                <li>Desempeño financiero Q1 2026 y acumulado a abril</li>
+                <li>Tres vistas comparativas separadas, sin mezcla de periodos</li>
+                <li>Diagnóstico de cartera, gastos y liquidez</li>
+                <li>Riesgos materiales y plan de acción Q2</li>
+              </ul></div>
+            <div class="space-y-2"><div class="font-bold navy">Qué se debe decidir</div>
+              <ul class="space-y-1 gray-d" style="list-style:disc inside;line-height:1.55;">
+                <li>Plan de recaudo cartera vencida (100% del saldo)</li>
+                <li>Defensa del margen bruto y pipeline comercial Q2</li>
+                <li>Discrepancia D-001 y cierre con outsourcing</li>
+                <li>Gobernanza de gastos y aprobación de Q2 forecast</li>
+              </ul></div>
+          </div>
+        </div>
+        <div class="alert-banner" style="background:linear-gradient(135deg, var(--red) 0%, var(--red-l) 100%);color:white;padding:1.5rem;">
+          <div class="ab-icon" style="font-size:36px;color:white;">▲</div>
+          <div>
+            <div class="font-bold text-base" style="color:white;">Alerta principal del comité</div>
+            <div class="text-sm mt-1.5" style="color:white;opacity:.95;">El 100% de la cartera comercial ($1,347M) está vencida. 21.6% supera los 91 días. Decisión inmediata requerida sobre política de recaudo y reservas.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resumen" data-view="ytd q1 apr" class="section">
+      <div class="section-title">01 · Lectura del trimestre</div>
+      <h2 class="section-h1">Resumen ejecutivo</h2>
+      <p class="section-sub">5 insights críticos · estado general del negocio · decisiones pendientes</p>
+      <div class="section-bar"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6" id="resumen-kpis"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-6">
+        <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Estado general del negocio</div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3" id="estado-cards"></div>
+          <div class="mt-5">
+            <div class="label-eyebrow">5 insights clave del trimestre</div>
+            <div class="space-y-2 mt-3" id="insights-list"></div>
+          </div>
+        </div>
+        <div class="bg-navy text-white rounded-xl p-5">
+          <div class="label-eyebrow" style="color:var(--green);">Lo que el comité debe decidir hoy</div>
+          <div class="text-white font-bold text-lg mt-1">13 decisiones formales</div>
+          <div class="text-xs mt-1" style="color:var(--pale);">D1-D12 (originales) + D13 (cartera)</div>
+          <div class="space-y-3 mt-4" id="decisions-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="desempeno" data-view="ytd q1" class="section">
+      <div class="section-title">02 · Estado de resultados</div>
+      <h2 class="section-h1">Desempeño financiero</h2>
+      <p class="section-sub">Lectura por componente · cascada P&L · tendencia trimestral</p>
+      <div class="section-bar"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6" id="desempeno-kpis"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-6">
+        <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-soft">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <div class="label-eyebrow">Cascada P&L</div>
+              <div class="font-bold navy text-lg mt-1">Estado de Resultados <span id="er-period-lbl">YTD Abril 2026</span></div>
+            </div>
+            <div class="flex gap-2 text-xs">
+              <button class="filter-btn active er-tab" data-er="ytd">YTD Abril</button>
+              <button class="filter-btn er-tab" data-er="q1">Q1 (YTD Marzo)</button>
+            </div>
+          </div>
+          <div style="position:relative;height:380px;" class="mt-4"><canvas id="chart-waterfall"></canvas></div>
+        </div>
+        <div class="bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Tendencia trimestral</div>
+          <div class="font-bold navy text-lg mt-1">Ingresos y margen neto</div>
+          <div style="position:relative;height:340px;" class="mt-3"><canvas id="chart-tendencia"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vista1" data-view="q1" class="section">
+      <div class="section-title">Vista 1 · Análisis trimestral</div>
+      <h2 class="section-h1">Q1 2025 vs Q1 2026</h2>
+      <p class="section-sub">Comparativo trimestral exclusivo · enero–marzo 2025 vs enero–marzo 2026</p>
+      <div class="section-bar"></div>
+
+      <div class="view-intro">
+        <div class="vi-eyebrow">Qué analiza esta vista</div>
+        <div class="vi-title">¿Cómo cerró el trimestre frente al mismo periodo del año pasado?</div>
+        <div class="vi-text">Lectura estratégica del desempeño trimestral. Permite evaluar la mejora interanual en rentabilidad operacional, identificar el punto de inflexión en márgenes y validar si la disciplina de gasto Q1 2026 fue sostenible. <b>No incluye datos de abril</b> — esa información se aísla en las vistas 2 y 3.</div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="v1-kpis"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5">
+        <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Componentes P&L</div>
+          <div class="font-bold navy text-lg mt-1">Resultados clave Q1 2026 vs Q1 2025</div>
+          <div style="position:relative;height:360px;" class="mt-4"><canvas id="chart-v1-bars"></canvas></div>
+        </div>
+        <div class="bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Lectura estratégica</div>
+          <div class="font-bold navy text-lg mt-1 mb-3">Mensajes Q1 vs Q1</div>
+          <div class="space-y-3" id="v1-insights"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-soft mt-5">
+        <div class="label-eyebrow">Tabla de variaciones · Q1 2025 → Q1 2026</div>
+        <div class="font-bold navy text-lg mt-1 mb-3">Comparativo componente a componente</div>
+        <div class="overflow-x-auto">
+          <table class="exec" id="v1-table">
+            <thead><tr><th>Componente</th><th style="text-align:right">Q1 2025</th><th style="text-align:right">Q1 2026</th><th style="text-align:right">Δ Absoluto</th><th style="text-align:right">Δ %</th><th>Lectura</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="vista2" data-view="apr" class="section" style="background:linear-gradient(180deg,white 0%, var(--gray-xl) 100%);">
+      <div class="section-title">Vista 2 · Evolución mensual</div>
+      <h2 class="section-h1">Marzo 2026 vs Abril 2026</h2>
+      <p class="section-sub">Comportamiento operativo reciente · variaciones de corto plazo · señal de Q2</p>
+      <div class="section-bar"></div>
+
+      <div class="view-intro">
+        <div class="vi-eyebrow">Qué analiza esta vista</div>
+        <div class="vi-title">¿Qué pasó en abril respecto al cierre del trimestre?</div>
+        <div class="vi-text">Lectura táctica y operativa del mes más reciente. Útil para reaccionar rápido a cambios de tendencia: ingresos, margen bruto, control de gasto y movimientos de balance entre cierres mensuales. <b>Solo cifras de marzo y abril</b>; no se mezclan datos de 2025 ni acumulados Q1.</div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="v2-kpis"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5">
+        <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Línea ene–abr 2026</div>
+          <div class="font-bold navy text-lg mt-1">Evolución mensual: ingresos, costos y gastos</div>
+          <div style="position:relative;height:360px;" class="mt-4"><canvas id="chart-v2-evol"></canvas></div>
+        </div>
+        <div class="bg-navy text-white rounded-xl p-5">
+          <div class="label-eyebrow" style="color:var(--green);">Lectura ejecutiva · Abril</div>
+          <div class="text-white font-bold text-lg mt-1">El mes rompió la tendencia</div>
+          <div class="space-y-3 mt-4">
+            <div><div class="text-sm font-bold green">● Ingresos cayeron 11%</div><div class="text-xs mt-1" style="color:var(--pale);">Abril facturó $762M vs $860M promedio Q1.</div></div>
+            <div><div class="text-sm font-bold green">● Margen bruto se desplomó</div><div class="text-xs mt-1" style="color:var(--pale);">29.7% (vs 37.6% Q1).</div></div>
+            <div><div class="text-sm font-bold green">● Operacional volvió a rojo</div><div class="text-xs mt-1" style="color:var(--pale);">–$79M en abril destruyó la ganancia de Q1.</div></div>
+            <div><div class="text-sm font-bold green">● Liquidez sigue sana</div><div class="text-xs mt-1" style="color:var(--pale);">Caja +$64M por recaudo cartera.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-soft mt-5">
+        <div class="label-eyebrow">Variaciones de balance · Marzo → Abril 2026</div>
+        <div class="font-bold navy text-lg mt-1 mb-3">Movimientos del mes</div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2" style="position:relative;height:380px;"><canvas id="chart-v2-balance"></canvas></div>
+          <div class="space-y-2" id="v2-top"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vista3" data-view="apr" class="section">
+      <div class="section-title">Vista 3 · Comparativo interanual mensual</div>
+      <h2 class="section-h1">Abril 2025 vs Abril 2026</h2>
+      <p class="section-sub">YoY mensual · evolución estructural · lectura estratégica anual</p>
+      <div class="section-bar"></div>
+
+      <div class="view-intro">
+        <div class="vi-eyebrow">Qué analiza esta vista</div>
+        <div class="vi-title">¿Estamos en mejor posición que hace exactamente un año?</div>
+        <div class="vi-text">Lectura estructural interanual del mismo mes (abril) en dos años. Útil para evaluar la transformación financiera (caja, patrimonio, obligaciones) sin ruido estacional y aislada de la dinámica trimestral. <b>Solo posiciones de balance a cierre de cada abril</b>.</div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="v3-kpis"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5">
+        <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Variaciones de balance Abr 2025 → Abr 2026</div>
+          <div class="font-bold navy text-lg mt-1">Cambio estructural anual</div>
+          <div style="position:relative;height:380px;" class="mt-4"><canvas id="chart-v3-yoy"></canvas></div>
+        </div>
+        <div class="bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Lectura estratégica</div>
+          <div class="font-bold navy text-lg mt-1 mb-3">Transformación 12 meses</div>
+          <div class="space-y-3" id="v3-insights"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-soft mt-5">
+        <div class="label-eyebrow">Tabla detallada YoY</div>
+        <div class="font-bold navy text-lg mt-1 mb-3">Comparativo balance Abril 2025 vs Abril 2026</div>
+        <div class="overflow-x-auto">
+          <table class="exec" id="v3-table">
+            <thead><tr><th>Cuenta</th><th style="text-align:right">Abr 2025</th><th style="text-align:right">Abr 2026</th><th style="text-align:right">Δ Absoluto</th><th style="text-align:right">Δ %</th><th>Lectura</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="cartera" data-view="ytd apr" class="section" style="background:linear-gradient(180deg,var(--gray-xl) 0%, white 60%);">
+      <div class="section-title">Análisis · Riesgo de crédito</div>
+      <h2 class="section-h1">Cartera abril 2026</h2>
+      <p class="section-sub">Aging real por documento · concentración · clientes en riesgo · alertas de recaudo</p>
+      <div class="section-bar"></div>
+
+      <div class="view-intro" style="border-left-color:var(--red);">
+        <div class="vi-eyebrow" style="color:var(--red);">Hallazgo crítico</div>
+        <div class="vi-title">El 100% de la cartera comercial está vencida</div>
+        <div class="vi-text">A cierre de abril 2026, los $1,347M de cartera comercial no tienen saldo por vencer: el 100% ya está en estado vencido. Adicionalmente, el 21.6% supera los 91 días de mora — bucket crítico que históricamente tiene baja probabilidad de recaudo. Esta sección permite cuantificar la exposición, identificar los clientes que concentran el riesgo y orientar el plan de recaudo de Q2.</div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="cart-kpis"></div>
+
+      <div class="bg-white rounded-xl p-5 shadow-soft mt-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <div class="label-eyebrow">Aging analysis</div>
+            <div class="font-bold navy text-lg mt-1">Distribución por antigüedad de la deuda</div>
+          </div>
+          <span class="chip">817 documentos · 244 clientes</span>
+        </div>
+        <div id="aging-bar" class="mt-5"></div>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-4" id="aging-detail"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+        <div class="bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Top 10 clientes por cartera total</div>
+          <div class="font-bold navy text-lg mt-1">Concentración de exposición</div>
+          <div style="position:relative;height:420px;" class="mt-4"><canvas id="chart-cart-top"></canvas></div>
+          <div class="grid grid-cols-3 gap-2 mt-3 text-center text-xs">
+            <div class="rounded-lg p-2 bg-gray-xl"><div class="gray font-semibold">TOP 5</div><div class="font-bold navy text-base mt-1">32.6%</div></div>
+            <div class="rounded-lg p-2 bg-gray-xl"><div class="gray font-semibold">TOP 10</div><div class="font-bold navy text-base mt-1">46.4%</div></div>
+            <div class="rounded-lg p-2 bg-gray-xl"><div class="gray font-semibold">TOP 20</div><div class="font-bold navy text-base mt-1">62.3%</div></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Top 10 cartera vencida >91 días</div>
+          <div class="font-bold navy text-lg mt-1">Clientes críticos · acción inmediata</div>
+          <div style="position:relative;height:420px;" class="mt-4"><canvas id="chart-cart-v91"></canvas></div>
+          <div class="mt-3 p-3 rounded-lg bg-red-l">
+            <div class="text-xs font-bold red">⚠ Documentos con vencimiento desde 2023</div>
+            <div class="text-xs gray-d mt-1">Universidad Libre, BBVA, Fondo Abierto Pacto Permanencia tienen facturas con vencimiento 31/12/2023. Evaluar provisión por incobrabilidad.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-soft mt-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <div class="label-eyebrow">Detalle por cliente</div>
+            <div class="font-bold navy text-lg mt-1">Top 15 con desglose de aging</div>
+          </div>
+          <input id="cart-search" type="text" placeholder="Buscar cliente…" class="px-3 py-1.5 text-sm rounded-md border border-gray-l" style="width:220px;outline:none;" />
+        </div>
+        <div class="overflow-x-auto mt-3">
+          <table class="exec" id="cart-table">
+            <thead><tr><th>Cliente</th><th style="text-align:right">1-30 d</th><th style="text-align:right">31-60 d</th><th style="text-align:right">61-90 d</th><th style="text-align:right">>91 d</th><th style="text-align:right">Total</th><th style="text-align:right">% partic.</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5" id="cart-insights"></div>
+    </section>
+
+    <section id="gastos" data-view="ytd q1" class="section">
+      <div class="section-title">Drill-down de costos y gastos Q1</div>
+      <h2 class="section-h1">Análisis detallado de gastos</h2>
+      <p class="section-sub">Composición · concentración · drivers · anomalías por rubro</p>
+      <div class="section-bar"></div>
+      <div class="flex gap-2 mt-5 flex-wrap">
+        <button class="tab active" data-gasto="costos">Costos · $1,610M</button>
+        <button class="tab" data-gasto="admon">Gastos admin · $832.6M</button>
+        <button class="tab" data-gasto="ventas">Gastos ventas · $105.6M</button>
+        <button class="tab" data-gasto="diversos">Diversos admin · $170.4M</button>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 mt-5">
+        <div class="lg:col-span-3 bg-white rounded-xl p-5 shadow-soft">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div><div class="label-eyebrow">Concentración</div><div class="font-bold navy text-lg mt-1" id="g-title">Top conceptos · Costos de producción</div></div>
+            <span class="chip" id="g-total">Total Q1: $1,610M</span>
+          </div>
+          <div style="position:relative;height:420px;" class="mt-4"><canvas id="chart-gasto-top"></canvas></div>
+        </div>
+        <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Tendencia mensual</div>
+          <div class="font-bold navy text-lg mt-1" id="g-trend-title">Ene · Feb · Mar 2026</div>
+          <div style="position:relative;height:280px;" class="mt-3"><canvas id="chart-gasto-trend"></canvas></div>
+          <div class="mt-4">
+            <div class="label-eyebrow">Insights ejecutivos</div>
+            <div class="space-y-2 mt-2" id="g-insights"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-soft mt-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div><div class="label-eyebrow">Detalle por concepto</div><div class="font-bold navy text-lg mt-1" id="g-tbl-title">Costos de producción · Q1 2026</div></div>
+          <input id="g-search" type="text" placeholder="Buscar concepto…" class="px-3 py-1.5 text-sm rounded-md border border-gray-l" style="width:220px;outline:none;" />
+        </div>
+        <div class="overflow-x-auto mt-3">
+          <table class="exec" id="g-table">
+            <thead><tr><th>Concepto</th><th style="text-align:right">Ene 26</th><th style="text-align:right">Feb 26</th><th style="text-align:right">Mar 26</th><th style="text-align:right">Total Q1</th><th style="text-align:right">% partic.</th><th style="text-align:right">% acum.</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="liquidez" data-view="ytd q1 apr" class="section" style="background:linear-gradient(180deg,white 0%, var(--gray-xl) 100%);">
+      <div class="section-title">Caja y solvencia</div>
+      <h2 class="section-h1">Liquidez & Balance</h2>
+      <p class="section-sub">Runway · evolución mensual · ratios de solvencia · sostenibilidad</p>
+      <div class="section-bar"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6" id="liq-kpis"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-6">
+        <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Serie mensual</div>
+          <div class="font-bold navy text-lg mt-1">Caja, total disponible y obligaciones laborales</div>
+          <div style="position:relative;height:340px;" class="mt-4"><canvas id="chart-balance-trend"></canvas></div>
+        </div>
+        <div class="bg-navy text-white rounded-xl p-5">
+          <div class="label-eyebrow" style="color:var(--green);">Sostenibilidad financiera</div>
+          <div class="text-white font-bold text-lg mt-1">Burn rate y runway</div>
+          <div class="mt-5"><div class="text-xs" style="color:var(--pale);">BURN RATE OPERACIONAL · mensual YTD</div><div class="num-mid mt-1" style="color:white;">≈ $32.9M / mes</div><div class="text-xs mt-1" style="color:var(--pale);">Pérdida neta YTD Abril / 4 meses</div></div>
+          <div class="mt-5"><div class="text-xs" style="color:var(--pale);">RUNWAY (caja sola)</div><div class="num-mid mt-1" style="color:var(--green);">≈ 34 meses</div><div class="text-xs mt-1" style="color:var(--pale);">Caja $1,121M / burn rate</div></div>
+          <div class="mt-5"><div class="text-xs" style="color:var(--pale);">CUMPLIMIENTO UVT 2026</div><div class="num-mid mt-1" style="color:white;">✓ Cumple</div><div class="text-xs mt-1" style="color:var(--pale);">Patrimonio $4,577M &gt; 20,000 UVT ($1,047M)</div></div>
+          <div class="mt-5 p-3 rounded-lg" style="background:rgba(45,154,110,.18);"><div class="text-xs font-semibold" style="color:var(--green);">Conclusión</div><div class="text-xs mt-1 text-white">Liquidez asegurada. El reto es operacional y de recaudo, no de fondeo.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="riesgos" data-view="ytd q1 apr" class="section">
+      <div class="section-title">Riesgos · alertas · hallazgos</div>
+      <h2 class="section-h1">Riesgos & Hallazgos</h2>
+      <p class="section-sub">Matriz probabilidad × impacto · hallazgos del motor financiero · mitigación</p>
+      <div class="section-bar"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 mt-6">
+        <div class="lg:col-span-3 bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Matriz de riesgos</div>
+          <div class="font-bold navy text-lg mt-1">11 riesgos clasificados · probabilidad × impacto</div>
+          <div id="heatmap" class="mt-5"></div>
+          <div class="flex justify-between text-xs gray mt-3 px-2"><span>Probabilidad →</span><span>↑ Impacto</span></div>
+        </div>
+        <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-soft">
+          <div class="label-eyebrow">Hallazgos del motor</div>
+          <div class="font-bold navy text-lg mt-1">11 hallazgos · 4 ALTA · 6 MEDIA · 1 INFO</div>
+          <div class="space-y-2 mt-4" id="hallazgos-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plan" data-view="ytd q1 apr" class="section" style="background:linear-gradient(180deg,var(--gray-xl) 0%, white 100%);">
+      <div class="section-title">Gobernanza</div>
+      <h2 class="section-h1">Plan Q2 y decisiones del comité</h2>
+      <p class="section-sub">13 decisiones formales · quick wins y estratégicas · próximos pasos</p>
+      <div class="section-bar"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
+        <div class="bg-white rounded-xl p-5 shadow-soft">
+          <div class="flex items-center gap-2"><span class="pill pill-green">QUICK WINS</span><span class="text-sm gray">≤ 30 días</span></div>
+          <div class="space-y-3 mt-4" id="quickwins"></div>
+        </div>
+        <div class="bg-white rounded-xl p-5 shadow-soft">
+          <div class="flex items-center gap-2"><span class="pill pill-blue">ESTRATÉGICAS</span><span class="text-sm gray">90 días</span></div>
+          <div class="space-y-3 mt-4" id="strategic"></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-soft mt-5">
+        <div class="label-eyebrow">Board · decisiones formales del día</div>
+        <div class="font-bold navy text-lg mt-1 mb-4">13 decisiones · D1–D13</div>
+        <div class="border border-gray-l rounded-lg overflow-hidden">
+          <div class="decision-row bg-gray-xl font-semibold gray" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;">
+            <span>#</span><span>Decisión</span><span>Responsable</span><span>Fecha clave</span><span style="text-align:center">Estado</span>
+          </div>
+          <div id="decisions-board"></div>
+        </div>
+      </div>
+      <div class="bg-navy text-white rounded-xl p-5 mt-5">
+        <div class="label-eyebrow" style="color:var(--green);">Próximos pasos</div>
+        <div class="text-white font-bold text-lg mt-1 mb-3">Cierre y seguimiento</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="next-steps"></div>
+      </div>
+    </section>
+
+    <footer class="px-8 py-5 text-xs gray border-t border-gray-l mt-10 flex flex-col md:flex-row justify-between gap-2">
+      <div>FYM Technology SAS · NIT 900.306.823-4 · Comité Financiero Q1 2026 + Update Abril · CONFIDENCIAL</div>
+      <div>Dashboard v5 generado · 19 may 2026 · Fuente: motor financiero + informes SIIGO + cartera detallada</div>
+    </footer>
+  </main>
+</div>
+
+<div class="kbd-hint">Atajos: <b>1-9</b> para navegar entre secciones</div>
+
+<script>
+const D = {
+  er: {
+    q1: { lbl:"YTD Marzo 2026 (Q1)", Ingresos:2579.0, Costos:-1610.0, ResultBruto:968.96, GAdmin:-832.6, GVentas:-118.8, ResultOper:17.5, OtrosIngr:17.97, OtrosGastos:-69.16, ResultNeto:-33.68 },
+    ytd: { lbl:"YTD Abril 2026 (4M)", Ingresos:3341.3, Costos:-2146.2, ResultBruto:1195.0, GAdmin:-1114.8, GVentas:-141.9, ResultOper:-61.7, OtrosIngr:17.97, OtrosGastos:-87.73, ResultNeto:-131.44 }
+  },
+  tendencia: { labels:["Q1-24","Q2-24","Q3-24","Q4-24","Q1-25","Q2-25","Q3-25","Q4-25","Q1-26","YTD Abr-26"], ingresos:[2400,2480,2510,2580,2625,2570,2640,2680,2579,3341], margenNeto:[-3.5,-4.0,-3.8,-2.5,-5.8,-4.2,-3.6,-2.1,-1.3,-3.93] },
+  evolucion: { labels:["Ene 26","Feb 26","Mar 26","Abr 26"], ingresos:[800.0,850.0,929.0,762.3], costos:[560.0,509.8,540.2,536.2], gAdmin:[272.0,259.9,300.8,282.2], gVentas:[27.0,34.3,44.3,23.1] },
+  balance: { labels:["Ene 25","Feb 25","Mar 25","Abr 25","May 25","Jun 25","Mar 26","Abr 26"], caja:[634,341,236,264,263,425,1057,1121], totalDisp:[1108,1072,967,995,994,1056,1633,1697], obligLab:[350,242,284,316,384,324,517,578] },
+  resumenKpis: [
+    { lbl:"INGRESOS YTD", val:"$3,341M", prev:"YTD Abr 25: ~$3,500M", delta:"-4.5%", color:"amber" },
+    { lbl:"RESULT. NETO YTD", val:"-$131M", prev:"YTD Abr 25: -$179M", delta:"+27%", color:"green" },
+    { lbl:"CAJA + INV.", val:"$1,697M", prev:"Mar 26: $1,633M", delta:"+3.9%", color:"green" },
+    { lbl:"CARTERA VENCIDA", val:"100%", prev:"$1,347M / 244 clientes", delta:"21.6% >91d", color:"red" }
+  ],
+  desempenoKpis: [
+    { lbl:"INGRESOS Q1", val:"$2,579M", prev:"Q1 25: $2,625M", delta:"-1.7%", color:"amber" },
+    { lbl:"MARGEN BRUTO Q1", val:"37.6%", prev:"Q1 25: 42.4%", delta:"-480 pb", color:"red" },
+    { lbl:"RESULT. OPERAC. Q1", val:"+$17.5M", prev:"Q1 25: -$119M", delta:"+$137M", color:"green" },
+    { lbl:"RESULT. NETO Q1", val:"-$33.7M", prev:"Q1 25: -$151.8M", delta:"+78%", color:"green" }
+  ],
+  liqKpis: [
+    { lbl:"CAJA + INVERSIONES", val:"$1,697M", prev:"Abr 25: $995M", delta:"+70.6%", color:"green" },
+    { lbl:"CAJA SOLA", val:"$1,121M", prev:"Abr 25: $264M", delta:"+324%", color:"green" },
+    { lbl:"LIQUIDEZ CORRIENTE", val:"1.39x", prev:"Meta: 1.5x", delta:"Alerta", color:"amber" },
+    { lbl:"CAPITAL TRABAJO", val:"$1,656M", prev:"Abr 25: $536M", delta:"+209%", color:"green" }
+  ],
+  // === VISTA 1: Q1 2025 vs Q1 2026 ===
+  v1: {
+    kpis: [
+      { lbl:"INGRESOS Q1", val:"$2,579M", prev:"Q1 25: $2,625M", delta:"-1.7%", color:"amber" },
+      { lbl:"MARGEN BRUTO Q1", val:"37.6%", prev:"Q1 25: 42.4%", delta:"-480 pb", color:"red" },
+      { lbl:"RESULT. OPERAC. Q1", val:"+$17.5M", prev:"Q1 25: -$119M", delta:"+$137M", color:"green" },
+      { lbl:"RESULT. NETO Q1", val:"-$33.7M", prev:"Q1 25: -$151.8M", delta:"+78%", color:"green" }
+    ],
+    rows: [
+      { c:"Ingresos", a:2624.6, b:2579.0, l:"Caída leve YoY: base 2025 deprimida" },
+      { c:"Costos de producción", a:1513.1, b:1610.0, l:"+6.4%: presión en costos sin pricing" },
+      { c:"Resultado Bruto", a:1111.5, b:968.96, l:"-12.8%: deterioro de margen bruto" },
+      { c:"Gastos Admin", a:952.2, b:832.6, l:"-12.6%: ahorro de $120M en estructura" },
+      { c:"Gastos Ventas", a:278.8, b:118.8, l:"-57.4%: recorte agresivo · riesgo pipeline" },
+      { c:"Resultado Operacional", a:-119.5, b:17.5, l:"Punto de inflexión: cruzó a positivo" },
+      { c:"Resultado Neto", a:-151.8, b:-33.7, l:"Mejora 78% YoY · trayectoria positiva" }
+    ],
+    insights: [
+      { lbl:"Operación rentable por primera vez", color:"green", det:"Margen operacional pasó de -4.6% a +0.7%. Driver principal: control de gastos admin (-13%) y ventas (-57%)." },
+      { lbl:"Margen bruto preocupa", color:"amber", det:"Cayó de 42.4% a 37.6% (-480 pb). Costos producción +6.4% sin crecimiento de ingresos." },
+      { lbl:"Pérdida neta se reduce 78%", color:"green", det:"De -$152M a -$34M. La trayectoria es sostenida pero no asegurada — abril revirtió parte." }
+    ]
+  },
+  // === VISTA 2: Marzo 2026 vs Abril 2026 (mensual) ===
+  v2: {
+    kpis: [
+      { lbl:"INGRESOS ABR", val:"$762M", prev:"Mar 26: $929M", delta:"-18.0%", color:"red" },
+      { lbl:"MARGEN BRUTO ABR", val:"29.7%", prev:"Mar 26: 41.9%", delta:"-1220 pb", color:"red" },
+      { lbl:"GASTOS ADMIN ABR", val:"$282M", prev:"Mar 26: $301M", delta:"-6.3%", color:"green" },
+      { lbl:"CAJA ABR", val:"$1,121M", prev:"Mar 26: $1,057M", delta:"+6.0%", color:"green" }
+    ],
+    balance: [
+      { c:"Caja y Bancos", a:1057, b:1121, l:"Mejor recaudo cartera" },
+      { c:"Total Disponible", a:1633, b:1697, l:"Mejora liquidez" },
+      { c:"Clientes", a:1249, b:1177, l:"-72M, recaudo activo" },
+      { c:"Total CXC", a:2618, b:2588, l:"Contracción cartera" },
+      { c:"Total Activo", a:7738, b:7698, l:"Estable" },
+      { c:"Obligaciones Financieras", a:833, b:832, l:"Sin movimiento" },
+      { c:"Proveedores", a:1210, b:1244, l:"+34M aplazamiento" },
+      { c:"Impuestos por pagar", a:69, b:41, l:"Pago parcial" },
+      { c:"Obligaciones Laborales", a:517, b:578, l:"+61M · +12% mes" },
+      { c:"Total Pasivo", a:3063, b:3120, l:"Estructura estable" },
+      { c:"Patrimonio", a:4675, b:4577, l:"Baja por pérdida mensual" }
+    ]
+  },
+  // === VISTA 3: Abril 2025 vs Abril 2026 (YoY balance) ===
+  v3: {
+    kpis: [
+      { lbl:"CAJA SOLA", val:"$1,121M", prev:"Abr 25: $264M", delta:"+324%", color:"green" },
+      { lbl:"TOTAL ACTIVO", val:"$7,698M", prev:"Abr 25: $6,850M", delta:"+12.4%", color:"green" },
+      { lbl:"PATRIMONIO", val:"$4,577M", prev:"Abr 25: $3,756M", delta:"+22%", color:"green" },
+      { lbl:"OBLIG. LABORALES", val:"$578M", prev:"Abr 25: $316M", delta:"+83%", color:"red" }
+    ],
+    rows: [
+      { c:"Caja y Bancos", a:264, b:1121, l:"+324% transformación caja" },
+      { c:"Total Disponible", a:995, b:1697, l:"+71% liquidez fortalecida" },
+      { c:"Clientes", a:1512, b:1177, l:"-22% recaudo agresivo" },
+      { c:"Total CXC", a:2635, b:2588, l:"-1.8% estable" },
+      { c:"Total Activo Corriente", a:3630, b:4284, l:"+18%" },
+      { c:"Total Activo", a:6850, b:7698, l:"+12.4%" },
+      { c:"Obligaciones Financieras", a:915, b:832, l:"-9% reducción deuda" },
+      { c:"Proveedores", a:794, b:1244, l:"+57% palanca proveedores" },
+      { c:"Impuestos por pagar", a:578, b:41, l:"-93% (vinculado a D-001)" },
+      { c:"Obligaciones Laborales", a:316, b:578, l:"+83% provisión laboral" },
+      { c:"Total Pasivo", a:3094, b:3120, l:"Casi plano" },
+      { c:"Patrimonio", a:3756, b:4577, l:"+22% fortalecimiento" }
+    ],
+    insights: [
+      { lbl:"Caja transformada", color:"green", det:"Pasó de $264M a $1,121M (+324%). La empresa cambió su perfil de liquidez en 12 meses." },
+      { lbl:"Patrimonio +22%", color:"green", det:"Crecimiento patrimonial sólido. Cumple los topes UVT 2026 con holgura." },
+      { lbl:"Obligaciones laborales +83%", color:"red", det:"$316M → $578M. Provisión cesantías 2025 + nuevas contrataciones. Modelar caja Q3-Q4." }
+    ]
+  },
+  // === CARTERA ===
+  cartera: {
+    total: 1346.58,
+    aging: { porVencer:0, v30:244.54, v60:543.24, v90:268.63, v91:290.87, totalVencido:1347.29 },
+    agingPct: { porVencer:0.0, v30:18.2, v60:40.3, v90:19.9, v91:21.6, totalVencido:100.0 },
+    numClientes: 244, numDocs: 817,
+    kpis: [
+      { lbl:"CARTERA TOTAL", val:"$1,347M", prev:"817 documentos", delta:"100% vencida", color:"red" },
+      { lbl:">91 DÍAS (CRÍTICO)", val:"$291M", prev:"21.6% del total", delta:"Alerta", color:"red" },
+      { lbl:"CLIENTES", val:"244", prev:"Top 10 = 46.4%", delta:"Concentrada", color:"amber" },
+      { lbl:"BUCKET 31-60", val:"$543M", prev:"40.3% del total", delta:"Mayor bucket", color:"amber" }
+    ],
+    top15: [
+      { cli:"COLOMBIANA DE COMERCIO SA", total:159.26, v30:0, v60:159.26, v90:0, v91:0, pct:11.8 },
+      { cli:"PRODUCTOS NATURALES DE LA SABANA S A S", total:89.49, v30:0, v60:55.49, v90:2.51, v91:31.49, pct:6.6 },
+      { cli:"MAKRO SUPERMAYORISTA SAS", total:67.27, v30:0, v60:67.27, v90:0, v91:0, pct:5.0 },
+      { cli:"CONSTRUCTORA CONCONCRETO S.A", total:62.97, v30:0, v60:24.68, v90:0, v91:38.29, pct:4.7 },
+      { cli:"MINISO COLOMBIA SAS", total:59.90, v30:30.98, v60:28.92, v90:0, v91:0, pct:4.4 },
+      { cli:"CINE COLOMBIA SA", total:54.92, v30:0, v60:50.29, v90:4.63, v91:0, pct:4.1 },
+      { cli:"GM FINANCIAL COLOMBIA SA", total:40.02, v30:19.71, v60:20.31, v90:0, v91:0, pct:3.0 },
+      { cli:"D1 SAS", total:34.15, v30:2.35, v60:15.52, v90:0, v91:16.28, pct:2.5 },
+      { cli:"CENCOSUD COLOMBIA SA", total:30.07, v30:0.90, v60:29.17, v90:0, v91:0, pct:2.2 },
+      { cli:"APPLE COLOMBIA SAS", total:26.70, v30:9.01, v60:0, v90:0.54, v91:17.15, pct:2.0 },
+      { cli:"GR CHIA SAS", total:26.57, v30:21.65, v60:1.68, v90:3.24, v91:0, pct:2.0 },
+      { cli:"BANCO COMERCIAL AV VILLAS SA", total:25.30, v30:17.45, v60:7.85, v90:0, v91:0, pct:1.9 },
+      { cli:"LUM LOGISTIC SAS", total:24.88, v30:0, v60:24.88, v90:0, v91:0, pct:1.8 },
+      { cli:"ACCIONES Y VALORES COMISIONISTA", total:23.39, v30:0, v60:23.39, v90:0, v91:0, pct:1.7 },
+      { cli:"UNIVERSIDAD LIBRE", total:21.62, v30:0, v60:5.69, v90:4.60, v91:11.33, pct:1.6 }
+    ],
+    topV91: [
+      { cli:"CONSTRUCTORA CONCONCRETO S.A", v:38.29, pct:13.2 },
+      { cli:"PRODUCTOS NATURALES DE LA SABANA", v:31.49, pct:10.8 },
+      { cli:"APPLE COLOMBIA SAS", v:17.15, pct:5.9 },
+      { cli:"D1 SAS", v:16.28, pct:5.6 },
+      { cli:"TRANS BEDOYA VALLEJO S.A.S.", v:14.51, pct:5.0 },
+      { cli:"MERQUEO SAS", v:13.51, pct:4.6 },
+      { cli:"ACEITES MANUELITA SAS", v:12.40, pct:4.3 },
+      { cli:"UNIVERSIDAD LIBRE", v:11.33, pct:3.9 },
+      { cli:"CORPORACION UNIFICADA NACIONAL", v:10.66, pct:3.7 },
+      { cli:"BANCO BILBAO VIZCAYA ARGENTARIA", v:10.50, pct:3.6 }
+    ],
+    insights: [
+      { color:"red", lbl:"100% cartera vencida", det:"No hay saldo corriente. La empresa factura tarde o el portafolio comercial tiene términos de pago estructuralmente largos." },
+      { color:"red", lbl:"21.6% supera 91 días", det:"$291M en alto riesgo de incobrabilidad. Incluye facturas desde 2023 (Universidad Libre, BBVA). Evaluar provisión." },
+      { color:"amber", lbl:"Concentración top-10 = 46%", det:"Riesgo de cliente único elevado. Diversificar cartera y revisar términos con Top-5." }
+    ]
+  },
+  estado: [
+    { dim:"Crecimiento", est:"Plano", color:"amber", det:"Ingresos -4.5% YTD vs 2025" },
+    { dim:"Rentabilidad", est:"Mejora", color:"green", det:"Result. neto YTD +27% vs 2025" },
+    { dim:"Liquidez", est:"Alerta", color:"amber", det:"Corriente 1.39x · meta 1.5x" },
+    { dim:"Cartera", est:"Crítico", color:"red", det:"100% vencida · $291M >91d" }
+  ],
+  insights: [
+    { tag:"+", color:"green", txt:"Resultado neto YTD abril mejora 27% YoY (-$131M vs -$179M en abril 2025)" },
+    { tag:"+", color:"green", txt:"Caja creció +$1,433M en 12 meses; runway estimado ≈ 34 meses" },
+    { tag:"!", color:"amber", txt:"Margen bruto cayó de 42.4% (Q1 25) a 37.6% (Q1 26) y a 29.7% en abril" },
+    { tag:"-", color:"red", txt:"100% de la cartera comercial ($1,347M) está vencida — alerta crítica de Q2" },
+    { tag:"-", color:"red", txt:"Discrepancia ER vs Balance se reduce de $56.5M (Mar) a $33.7M (Abr) — sigue bloqueador" }
+  ],
+  decisionsSummary: [
+    "D1 · Validar discrepancia D-001 (15-jun)",
+    "D2 · Meta liquidez Q2: 1.5x",
+    "D3 · Recuperar margen bruto a 40%+",
+    "D7 · Plan comercial Q2 piso $200M",
+    "D9 · Política RRPP > $5M",
+    "D13 · Plan recaudo cartera vencida >91d"
+  ],
+  gastos: {
+    costos: { total:1610, mensual:[560.0,509.8,540.2],
+      items:[["Licencias de Software",236.5,209.8,249.8,696.0],["Sueldos",139.4,145.9,135.4,420.8],["Salario Integral",45.5,45.5,45.5,136.6],["Bonificaciones No Salariales",19.7,20.3,30.6,70.7],["Aportes pensión/cesantías",22.3,21.8,23.0,67.1],["Prima de servicios",13.2,13.0,12.8,39.1],["Comisiones",39.1,0.0,0.0,39.1],["Otros menores",44.3,53.5,43.0,140.7]],
+      insights:[{color:"red",lbl:"Concentración crítica",txt:"Licencias SW = 43% ($696M). Top-2 = 69%."},{color:"amber",lbl:"Rigidez estructural",txt:"Sueldos + Salario Integral = $557M (35%) costo fijo."},{color:"green",lbl:"Oportunidad",txt:"Renegociar contratos SW podría liberar 5-10 pp de margen bruto."}]},
+    admon: { total:832.6, mensual:[272.0,259.9,300.8],
+      items:[["Intangibles (amortización)",56.0,56.0,56.0,168.0],["Asistencia Técnica",2.8,40.9,43.7,87.3],["Otros",28.1,-3.4,42.4,67.0],["Asesoría Técnica",40.0,12.5,0.0,52.5],["Sueldos",17.2,17.3,18.1,52.5],["Casino y restaurante",26.0,9.2,12.5,47.7],["Representación y RRPP",16.2,16.8,9.8,42.8],["Flota y equipo transporte",11.2,13.1,11.2,35.4],["Revisoría fiscal",12.5,3.8,13.8,30.0],["Gastos viaje aéreos",3.0,5.0,21.8,29.8],["Asesorías contables",9.9,7.9,6.7,24.4],["Otros menores (70+)",49.0,81.8,65.0,195.2]],
+      insights:[{color:"amber",lbl:"Larga cola",txt:"Top-10 = 79%. Cola 70+ conceptos = $195M."},{color:"red",lbl:"Anomalía",txt:"Asistencia Técnica saltó $2.8M (ene) a $43.7M (mar) — investigar."},{color:"amber",lbl:"Riesgo control",txt:"Casino + RRPP = $90M trim. Política de aprobación."}]},
+    ventas: { total:105.6, mensual:[27.0,34.3,44.3],
+      items:[["Sueldos",17.4,22.0,21.7,61.1],["Aportes pensión/cesantías",2.4,2.6,2.6,7.7],["Cesantías",1.7,1.9,2.5,6.1],["Prima de servicios",1.7,1.9,2.5,6.1],["Bonificaciones",0.0,0.0,6.0,6.0],["Propaganda y publicidad",0.0,2.1,3.6,5.7],["Bonificaciones no salariales",1.3,1.0,1.2,3.5],["Otros menores",2.5,2.9,4.2,9.4]],
+      insights:[{color:"red",lbl:"Estructura 100% nómina",txt:"Sueldos + cargas = 76%. Publicidad sólo $5.7M (5.4%)."},{color:"amber",lbl:"Tendencia creciente",txt:"+64% intra-trimestre."},{color:"green",lbl:"Oportunidad pipeline",txt:"Asignar piso mínimo publicidad."}]},
+    diversos: { total:170.4, mensual:[82.8,20.2,67.4],
+      items:[["Casino y restaurante",26.0,9.2,12.5,47.7],["Representación y RRPP",16.2,16.8,9.8,42.8],["Otros (incl. reverso feb)",21.2,-11.2,27.2,37.1],["Libros y suscripciones",8.4,2.1,3.7,14.2],["Combustibles y lubricantes",4.0,1.7,6.7,12.5],["Otros menores",7.0,1.6,7.5,16.0]],
+      insights:[{color:"amber",lbl:"Concentración bienestar",txt:"Casino + RRPP = 53%. Política y umbral aprobación recomendados."},{color:"red",lbl:"Anomalía contable",txt:"'Otros' incluye -$11M en feb: reverso pendiente."},{color:"amber",lbl:"Patrón errático",txt:"$83M ene → $20M feb → $67M mar."}]}
+  },
+  hallazgos: [
+    { sev:"ALTA", t:"100% cartera vencida", d:"$1,347M en cartera, $291M (21.6%) >91 días. Riesgo de incobrabilidad y deterioro." },
+    { sev:"ALTA", t:"Discrepancia ER vs Balance", d:"Diferencia $33.7M (era $56.5M en Mar). Validar con outsourcing." },
+    { sev:"ALTA", t:"Margen neto negativo", d:"YTD -3.9% (-1.3% Q1). Abril revirtió el avance." },
+    { sev:"ALTA", t:"Variación outlier caja", d:"Caja +324% YoY ($264M → $1,121M). Validar origen." },
+    { sev:"MEDIA", t:"Liquidez corriente baja", d:"1.39x < 1.5x meta." },
+    { sev:"MEDIA", t:"Margen operacional bajo", d:"+0.7% Q1 → -1.8% YTD." },
+    { sev:"MEDIA", t:"Cuenta nueva en PUC", d:"6145 'Servicios de almacenamiento'." },
+    { sev:"MEDIA", t:"Asistencia Técnica 15x", d:"$2.8M (ene) → $43.7M (mar)." },
+    { sev:"MEDIA", t:"Concentración Licencias SW", d:"43% del costo. Riesgo proveedor." },
+    { sev:"MEDIA", t:"Oblig. laborales +83% YoY", d:"$316M → $578M." },
+    { sev:"INFO", t:"ER 2025 reconstruido", d:"YTD 2025 calculado por capas." }
+  ],
+  riesgos: [
+    { name:"100% cartera vencida", x:4.8, y:4.8 },
+    { name:"Discrepancia D-001", x:4.5, y:4.5 },
+    { name:"Liquidez < 1.5x", x:3.5, y:4 },
+    { name:"Crecimiento plano top line", x:4, y:3.8 },
+    { name:"Oblig. laborales +83%", x:3.8, y:3.2 },
+    { name:"Concentración Licencias SW", x:3, y:4 },
+    { name:"Concentración cartera top 10", x:3.5, y:3.5 },
+    { name:"Mora >91 días $291M", x:4, y:4.2 },
+    { name:"Mantto PUC", x:2, y:1.8 },
+    { name:"Riesgo cambiario", x:1.5, y:2.5 },
+    { name:"Asistencia Técnica anómala", x:2.8, y:2.5 }
+  ],
+  quickwins: [
+    { id:"Q1", t:"Validar D-001 con outsourcing", owner:"Dayana + CFO", dl:"15-jun-2026", prio:"Alta" },
+    { id:"Q2", t:"Plan recaudo top-10 cartera >91d", owner:"Tesorería + Comercial", dl:"30-jun-2026", prio:"Alta" },
+    { id:"Q3", t:"Provisión cartera dudosa (facturas 2023)", owner:"Contabilidad + Revisoría", dl:"30-jun-2026", prio:"Alta" },
+    { id:"Q4", t:"Auditar contratos cuenta 6145 (TI)", owner:"Op. + TI", dl:"10-jun-2026", prio:"Media" },
+    { id:"Q5", t:"Definir presupuesto piso ventas Q2", owner:"Comercial", dl:"1-jun-2026", prio:"Alta" },
+    { id:"Q6", t:"Política RRPP > $5M con VoBo CFO", owner:"CFO + Gerencia", dl:"1-jun-2026", prio:"Media" }
+  ],
+  strategic: [
+    { id:"S1", t:"Recuperar margen bruto a 40%+", owner:"Operaciones + CFO", dl:"30-sep-2026", prio:"Alta" },
+    { id:"S2", t:"Redefinir política de crédito y cobro", owner:"CFO + Comercial", dl:"31-jul-2026", prio:"Alta" },
+    { id:"S3", t:"Renegociar top-3 contratos Licencias SW", owner:"Op. + Legal", dl:"31-jul-2026", prio:"Alta" },
+    { id:"S4", t:"Reactivar pipeline comercial 2026", owner:"Dir. Comercial", dl:"Continuo", prio:"Alta" },
+    { id:"S5", t:"Presupuesto formal en motor v2", owner:"Dayana", dl:"31-jul-2026", prio:"Media" },
+    { id:"S6", t:"Split ingresos por cliente y producto", owner:"Outsourcing + motor", dl:"31-ago-2026", prio:"Media" }
+  ],
+  decisions: [
+    { n:"D1", t:"Validar discrepancia $33.7M con outsourcing (D-001)", r:"Dayana + CFO", f:"15-jun-2026", e:"Por aprobar", color:"amber" },
+    { n:"D2", t:"Aprobar meta liquidez corriente Q2: 1.5x", r:"Comité financiero", f:"1-jun-2026", e:"Por aprobar", color:"amber" },
+    { n:"D3", t:"Plan recuperación margen bruto a 40%+", r:"Operaciones + CFO", f:"30-sep-2026", e:"Por aprobar", color:"amber" },
+    { n:"D4", t:"Cronograma pago obligaciones laborales", r:"RRHH + Tesorería", f:"20-jun-2026", e:"Por aprobar", color:"amber" },
+    { n:"D5", t:"Política inversión intangibles 2026", r:"Comité estratégico", f:"30-jun-2026", e:"Por aprobar", color:"amber" },
+    { n:"D6", t:"Responsable seguimiento mensual motor", r:"Dayana (propuesto)", f:"Inmediato", e:"Confirmar", color:"blue" },
+    { n:"D7", t:"Reactivar plan comercial Q2: piso $200M ventas", r:"Dir. Comercial", f:"20-may-2026", e:"Urgente", color:"red" },
+    { n:"D8", t:"Renegociar top-3 contratos de Licencias", r:"Op. + Legal", f:"31-jul-2026", e:"Por aprobar", color:"amber" },
+    { n:"D9", t:"Política casino/RRPP > $5M con VoBo CFO", r:"CFO + Gerencia", f:"1-jun-2026", e:"Por aprobar", color:"amber" },
+    { n:"D10", t:"Investigar 'Asistencia Técnica' (+15x)", r:"CFO", f:"10-jun-2026", e:"Por aprobar", color:"amber" },
+    { n:"D11", t:"Implementar presupuesto formal en motor v2", r:"Dayana", f:"31-jul-2026", e:"Por aprobar", color:"amber" },
+    { n:"D12", t:"Q2 forecast oficial: ¿guidance ajustado por abril?", r:"CFO + Comité", f:"31-may-2026", e:"Urgente", color:"red" },
+    { n:"D13", t:"Plan recaudo cartera vencida >91d + provisión", r:"Tesorería + Revisoría", f:"30-jun-2026", e:"Urgente", color:"red" }
+  ],
+  nextSteps: [
+    "Acta del comité y matriz de decisiones distribuida en 48h",
+    "Reunión técnica con outsourcing antes de fin de mes",
+    "Reporte mensual mayo 2026: próxima corrida del motor (5-jun)",
+    "Q2 kick-off comercial: 1 de junio",
+    "Plan de recaudo top-10 cartera vencida: revisión 30-jun",
+    "Próximo comité financiero trimestral: 15 de agosto"
+  ]
+};
+</script>
+
+<script>
+const fmtM = (n)=> (n<0?"-":"") + "$" + Math.abs(n).toLocaleString("es-CO", {maximumFractionDigits:1}) + "M";
+const fmtPct = (n)=> (n>=0?"+":"") + n.toFixed(1) + "%";
+const COLORS = { navy:"#0B2447", navy2:"#19376D", blue:"#576CBC", pale:"#A5D7E8", green:"#2D9A6E", amber:"#E8A33D", red:"#C73E3A", grayD:"#3F4451", gray:"#8C92A4", grayL:"#E6E8EE" };
+
+function renderKpiCards(containerId, cards){
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = cards.map(k => `
+    <div class="kpi-card ${k.color}">
+      <div class="label-eyebrow">${k.lbl}</div>
+      <div class="num-big">${k.val}</div>
+      <div class="flex items-center justify-between mt-2">
+        <span class="text-xs gray">${k.prev}</span>
+        <span class="text-xs font-bold ${k.color==='green'?'green':(k.color==='amber'?'amber':(k.color==='red'?'red':'blue'))}">${k.delta}</span>
+      </div>
+    </div>`).join("");
+}
+
+renderKpiCards("resumen-kpis", D.resumenKpis);
+renderKpiCards("desempeno-kpis", D.desempenoKpis);
+renderKpiCards("liq-kpis", D.liqKpis);
+renderKpiCards("v1-kpis", D.v1.kpis);
+renderKpiCards("v2-kpis", D.v2.kpis);
+renderKpiCards("v3-kpis", D.v3.kpis);
+renderKpiCards("cart-kpis", D.cartera.kpis);
+
+document.getElementById("estado-cards").innerHTML = D.estado.map(e => `
+  <div class="rounded-lg p-3 bg-gray-xl">
+    <div class="flex items-center justify-between">
+      <div class="text-sm font-bold navy">${e.dim}</div>
+      <span class="w-3 h-3 rounded-full" style="background:var(--${e.color});"></span>
+    </div>
+    <div class="text-lg font-bold mt-2 ${e.color==='green'?'green':(e.color==='amber'?'amber':'red')}">${e.est}</div>
+    <div class="text-xs gray mt-1">${e.det}</div>
+  </div>`).join("");
+
+document.getElementById("insights-list").innerHTML = D.insights.map(i => `
+  <div class="insight-card ${i.color}">
+    <div class="flex gap-3">
+      <span class="font-bold ${i.color==='green'?'green':(i.color==='amber'?'amber':'red')}">${i.tag}</span>
+      <span class="text-sm gray-d">${i.txt}</span>
+    </div>
+  </div>`).join("");
+
+document.getElementById("decisions-summary").innerHTML = D.decisionsSummary.map(d => `
+  <div class="text-sm" style="color:white;">
+    <span style="color:var(--pale);font-size:12.5px;">${d}</span>
+  </div>`).join("");
+
+document.getElementById("v1-insights").innerHTML = D.v1.insights.map(i => `
+  <div class="insight-card ${i.color}">
+    <div class="font-bold ${i.color==='green'?'green':(i.color==='amber'?'amber':'red')} text-sm">${i.lbl}</div>
+    <div class="text-xs gray-d mt-1">${i.det}</div>
+  </div>`).join("");
+
+document.getElementById("v3-insights").innerHTML = D.v3.insights.map(i => `
+  <div class="insight-card ${i.color}">
+    <div class="font-bold ${i.color==='green'?'green':(i.color==='amber'?'amber':'red')} text-sm">${i.lbl}</div>
+    <div class="text-xs gray-d mt-1">${i.det}</div>
+  </div>`).join("");
+
+document.getElementById("hallazgos-list").innerHTML = D.hallazgos.map(h => `
+  <div class="insight-card ${h.sev==='ALTA'?'red':(h.sev==='MEDIA'?'amber':'blue')}">
+    <div class="flex items-center justify-between">
+      <span class="font-bold text-sm navy">${h.t}</span>
+      <span class="pill ${h.sev==='ALTA'?'pill-red':(h.sev==='MEDIA'?'pill-amber':'pill-blue')}">${h.sev}</span>
+    </div>
+    <div class="text-xs gray mt-1.5">${h.d}</div>
+  </div>`).join("");
+
+const renderInits = (containerId, arr, color) => {
+  document.getElementById(containerId).innerHTML = arr.map(i => `
+    <div class="border border-gray-l rounded-lg p-3 hover:bg-gray-xl transition-colors">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs" style="background:var(--${color});">${i.id}</div>
+        <div class="flex-1">
+          <div class="font-semibold navy text-sm">${i.t}</div>
+          <div class="text-xs gray mt-0.5">Resp: ${i.owner} · ${i.dl}</div>
+        </div>
+        <span class="pill ${i.prio==='Alta'?'pill-red':'pill-amber'}">${i.prio}</span>
+      </div>
+    </div>`).join("");
+};
+renderInits("quickwins", D.quickwins, "green");
+renderInits("strategic", D.strategic, "blue");
+
+document.getElementById("decisions-board").innerHTML = D.decisions.map(d => `
+  <div class="decision-row">
+    <div class="decision-id" style="background:var(--${d.color==='red'?'red':(d.color==='blue'?'blue':'green')});">${d.n.replace('D','')}</div>
+    <div class="navy font-medium">${d.t}</div>
+    <div class="gray text-xs">${d.r}</div>
+    <div class="gray text-xs">${d.f}</div>
+    <div style="text-align:center"><span class="pill ${d.color==='red'?'pill-red':(d.color==='blue'?'pill-blue':'pill-amber')}">${d.e}</span></div>
+  </div>`).join("");
+
+document.getElementById("next-steps").innerHTML = D.nextSteps.map(s => `
+  <div class="flex gap-2 items-start">
+    <span class="text-lg" style="color:var(--green);">→</span>
+    <span class="text-sm" style="color:var(--pale);">${s}</span>
+  </div>`).join("");
+
+// ============== TABLAS DE COMPARATIVOS ==============
+function fillCompTable(tbodyId, rows, colA, colB){
+  const tbody = document.querySelector(`#${tbodyId} tbody`);
+  tbody.innerHTML = rows.map(r => {
+    const delta = r.b - r.a;
+    const pct = (delta / Math.abs(r.a) * 100);
+    const cls = delta >= 0 ? "delta-pos" : "delta-neg";
+    return `<tr>
+      <td class="font-semibold navy">${r.c}</td>
+      <td class="num">${fmtM(r.a)}</td>
+      <td class="num">${fmtM(r.b)}</td>
+      <td class="${cls}">${fmtM(delta)}</td>
+      <td class="${cls}">${fmtPct(pct)}</td>
+      <td class="text-xs gray">${r.l}</td>
+    </tr>`;
+  }).join("");
+}
+fillCompTable("v1-table", D.v1.rows, "Q1 2025", "Q1 2026");
+fillCompTable("v3-table", D.v3.rows, "Abr 2025", "Abr 2026");
+
+// ============== CHARTS ==============
+Chart.defaults.font.family = "'Inter','Segoe UI',system-ui,sans-serif";
+Chart.defaults.color = COLORS.grayD;
+Chart.defaults.plugins.tooltip.backgroundColor = COLORS.navy;
+Chart.defaults.plugins.tooltip.titleColor = "#fff";
+Chart.defaults.plugins.tooltip.bodyColor = "#fff";
+Chart.defaults.plugins.tooltip.padding = 10;
+Chart.defaults.plugins.tooltip.cornerRadius = 6;
+
+let waterfallChart;
+function renderWaterfall(view){
+  const e = D.er[view];
+  const labels = ["Ingresos","Costos","R. Bruto","G. Admin","G. Ventas","R. Operac.","Otros Ingr.","Otros Gtos","R. Neto"];
+  const vals = [e.Ingresos, e.Costos, e.ResultBruto, e.GAdmin, e.GVentas, e.ResultOper, e.OtrosIngr, e.OtrosGastos, e.ResultNeto];
+  const isTotal = [true,false,true,false,false,true,false,false,true];
+  let cum = 0;
+  const base = [], delta = [], colors = [];
+  vals.forEach((v, i) => {
+    if (isTotal[i]) { base.push(0); delta.push(v); cum = v; colors.push(v>=0 ? COLORS.navy : COLORS.red); }
+    else { const start=cum, end=cum+v; base.push(Math.min(start,end)); delta.push(Math.abs(v)); cum=end; colors.push(v>=0 ? COLORS.green : COLORS.amber); }
+  });
+  const ctx = document.getElementById("chart-waterfall");
+  if (waterfallChart) waterfallChart.destroy();
+  waterfallChart = new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[
+      { data: base, backgroundColor:"transparent", stack:'w', borderWidth:0 },
+      { data: delta, backgroundColor:colors, stack:'w', borderRadius:4 }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> c.datasetIndex!==1 ? null : ` ${labels[c.dataIndex]}: ${fmtM(vals[c.dataIndex])}` } } },
+      scales:{ x:{grid:{display:false}}, y:{ grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)} } } }
+  });
+  const lbl = document.getElementById("er-period-lbl");
+  if (lbl) lbl.textContent = e.lbl;
+}
+renderWaterfall("ytd");
+document.querySelectorAll(".er-tab").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".er-tab").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  renderWaterfall(b.dataset.er);
+}));
+
+new Chart(document.getElementById("chart-tendencia"), {
+  type:'bar',
+  data:{ labels: D.tendencia.labels, datasets:[
+    { type:'bar', label:'Ingresos (M COP)', data: D.tendencia.ingresos, backgroundColor: COLORS.pale, borderColor: COLORS.navy, borderWidth:1, yAxisID:'y' },
+    { type:'line', label:'Margen Neto %', data: D.tendencia.margenNeto, borderColor: COLORS.navy, backgroundColor: COLORS.navy, tension:0.3, yAxisID:'y1', pointRadius:5, pointBackgroundColor:'#fff', pointBorderWidth:2 }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{position:'bottom', labels:{usePointStyle:true, padding:14, font:{size:11}}}, tooltip:{ callbacks:{ label:(c)=> c.datasetIndex===0 ? ` Ingresos: ${fmtM(c.parsed.y)}` : ` Margen Neto: ${c.parsed.y.toFixed(1)}%` } } },
+    scales:{ y:{position:'left', grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)}}, y1:{position:'right', grid:{display:false}, ticks:{callback:(v)=>v.toFixed(1)+'%'}} }
+  }
+});
+
+// === VISTA 1: Q1 vs Q1 (bars) ===
+new Chart(document.getElementById("chart-v1-bars"), {
+  type:'bar',
+  data:{
+    labels: D.v1.rows.map(r=>r.c),
+    datasets:[
+      { label:"Q1 2025", data: D.v1.rows.map(r=>r.a), backgroundColor:"#C6C9D2", borderRadius:4 },
+      { label:"Q1 2026", data: D.v1.rows.map(r=>r.b), backgroundColor:COLORS.navy, borderRadius:4 }
+    ]
+  },
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{position:'bottom', labels:{usePointStyle:true, padding:14, font:{size:11}}}, tooltip:{ callbacks:{ label:(c)=>` ${c.dataset.label}: ${fmtM(c.parsed.y)}` } } },
+    scales:{ x:{grid:{display:false}, ticks:{font:{size:10.5}}}, y:{grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)}} }
+  }
+});
+
+// === VISTA 2: Evolución mensual + Balance MoM ===
+new Chart(document.getElementById("chart-v2-evol"), {
+  type:'line',
+  data:{ labels: D.evolucion.labels, datasets:[
+    { label:"Ingresos", data: D.evolucion.ingresos, borderColor: COLORS.green, backgroundColor:'rgba(45,154,110,.06)', tension:0.3, pointRadius:5, pointBackgroundColor:'#fff', pointBorderWidth:2, fill:true },
+    { label:"Costos producción", data: D.evolucion.costos, borderColor: COLORS.red, tension:0.3, pointRadius:4, pointBackgroundColor:'#fff', pointBorderWidth:2 },
+    { label:"Gastos admin", data: D.evolucion.gAdmin, borderColor: COLORS.navy, tension:0.3, pointRadius:4, pointBackgroundColor:'#fff', pointBorderWidth:2 },
+    { label:"Gastos ventas", data: D.evolucion.gVentas, borderColor: COLORS.amber, tension:0.3, pointRadius:4, pointBackgroundColor:'#fff', pointBorderWidth:2 }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{position:'bottom', labels:{usePointStyle:true, padding:14, font:{size:11}}}, tooltip:{ callbacks:{ label:(c)=>` ${c.dataset.label}: ${fmtM(c.parsed.y)}` } } },
+    scales:{ x:{grid:{display:false}}, y:{grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)}} }
+  }
+});
+
+// V2 balance bars
+const LIABILITY = new Set(["Obligaciones Financieras","Proveedores","Impuestos por pagar","Obligaciones Laborales","Total Pasivo"]);
+function deltaColor(cuenta, delta){
+  if (LIABILITY.has(cuenta)) return delta >= 0 ? COLORS.red : COLORS.green;
+  if (cuenta === "Clientes" || cuenta === "Total CXC") return delta <= 0 ? COLORS.green : COLORS.amber;
+  return delta >= 0 ? COLORS.green : COLORS.red;
+}
+new Chart(document.getElementById("chart-v2-balance"), {
+  type:'bar',
+  data:{ labels: D.v2.balance.map(r=>r.c), datasets:[{
+    data: D.v2.balance.map(r=>r.b-r.a),
+    backgroundColor: D.v2.balance.map(r=>deltaColor(r.c, r.b-r.a)),
+    borderRadius:4
+  }]},
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{
+      title:(c)=>D.v2.balance[c[0].dataIndex].c,
+      label:(c)=>{ const r=D.v2.balance[c.dataIndex]; const pct=(r.b-r.a)/Math.abs(r.a)*100;
+        return [` Marzo: ${fmtM(r.a)}`, ` Abril: ${fmtM(r.b)}`, ` Δ: ${fmtM(r.b-r.a)} (${fmtPct(pct)})`, ` Lectura: ${r.l}`]; }
+    }}},
+    scales:{ x:{grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)}}, y:{grid:{display:false}, ticks:{font:{size:10.5}}} }
+  }
+});
+
+// V2 top 5 movements
+const v2Sorted = [...D.v2.balance].sort((a,b)=>Math.abs(b.b-b.a)-Math.abs(a.b-a.a)).slice(0,6);
+document.getElementById("v2-top").innerHTML = `<div class="label-eyebrow mb-2">Top movimientos del mes</div>` + v2Sorted.map(r=>{
+  const delta = r.b-r.a;
+  const pct = delta/Math.abs(r.a)*100;
+  const col = delta >= 0 ? "green" : "red";
+  return `<div class="border-l-4 pl-3 py-2" style="border-color:var(--${col});">
+    <div class="text-sm font-semibold navy">${r.c}</div>
+    <div class="flex items-center justify-between mt-1">
+      <span class="text-xs gray">${r.l}</span>
+      <span class="text-sm font-bold ${col}">${fmtM(delta)} (${fmtPct(pct)})</span>
+    </div></div>`;
+}).join("");
+
+// === VISTA 3: YoY balance ===
+new Chart(document.getElementById("chart-v3-yoy"), {
+  type:'bar',
+  data:{ labels: D.v3.rows.map(r=>r.c), datasets:[{
+    data: D.v3.rows.map(r=>r.b-r.a),
+    backgroundColor: D.v3.rows.map(r=>deltaColor(r.c, r.b-r.a)),
+    borderRadius:4
+  }]},
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{
+      title:(c)=>D.v3.rows[c[0].dataIndex].c,
+      label:(c)=>{ const r=D.v3.rows[c.dataIndex]; const pct=(r.b-r.a)/Math.abs(r.a)*100;
+        return [` Abril 2025: ${fmtM(r.a)}`, ` Abril 2026: ${fmtM(r.b)}`, ` Δ: ${fmtM(r.b-r.a)} (${fmtPct(pct)})`, ` Lectura: ${r.l}`]; }
+    }}},
+    scales:{ x:{grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)}}, y:{grid:{display:false}, ticks:{font:{size:10.5}}} }
+  }
+});
+
+// === CARTERA ===
+// Aging bar
+(function(){
+  const a = D.cartera.agingPct;
+  const tot = D.cartera.aging;
+  const cont = document.getElementById("aging-bar");
+  const segs = [
+    { l:"Por vencer", p:a.porVencer, v:tot.porVencer, c:"#7FC8A9" },
+    { l:"1-30 días", p:a.v30, v:tot.v30, c:"#F5C56A" },
+    { l:"31-60 días", p:a.v60, v:tot.v60, c:"#E89A5B" },
+    { l:"61-90 días", p:a.v90, v:tot.v90, c:"#D86060" },
+    { l:">91 días", p:a.v91, v:tot.v91, c:"#9C2A28" }
+  ];
+  cont.innerHTML = `<div class="aging-bar">` + segs.filter(s=>s.p>0).map(s =>
+    `<div class="aging-seg" style="background:${s.c};width:${s.p}%;" title="${s.l}: ${fmtM(s.v)} (${s.p}%)">${s.p>=8?s.p+'%':''}</div>`
+  ).join("") + `</div>`;
+  document.getElementById("aging-detail").innerHTML = segs.map(s=>`
+    <div class="rounded-lg p-3 text-center" style="background:var(--gray-xl);border-top:3px solid ${s.c};">
+      <div class="gray text-xs font-semibold">${s.l}</div>
+      <div class="navy font-bold text-base mt-1">${fmtM(s.v)}</div>
+      <div class="text-xs mt-0.5" style="color:${s.c};font-weight:700;">${s.p.toFixed(1)}%</div>
+    </div>`).join("");
+})();
+
+// Cartera top 10
+new Chart(document.getElementById("chart-cart-top"), {
+  type:'bar',
+  data:{ labels: D.cartera.top15.slice(0,10).map(c=>c.cli), datasets:[
+    { label:"1-30 d", data: D.cartera.top15.slice(0,10).map(c=>c.v30), backgroundColor:"#F5C56A", stack:'s' },
+    { label:"31-60 d", data: D.cartera.top15.slice(0,10).map(c=>c.v60), backgroundColor:"#E89A5B", stack:'s' },
+    { label:"61-90 d", data: D.cartera.top15.slice(0,10).map(c=>c.v90), backgroundColor:"#D86060", stack:'s' },
+    { label:">91 d", data: D.cartera.top15.slice(0,10).map(c=>c.v91), backgroundColor:"#9C2A28", stack:'s' }
+  ]},
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{position:'bottom', labels:{usePointStyle:true, padding:12, font:{size:10.5}}}, tooltip:{ mode:'index', intersect:false,
+      callbacks:{ label:(c)=>` ${c.dataset.label}: ${fmtM(c.parsed.x)}` } } },
+    scales:{ x:{stacked:true, grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)}}, y:{stacked:true, grid:{display:false}, ticks:{font:{size:10}}} }
+  }
+});
+
+// Cartera V91
+new Chart(document.getElementById("chart-cart-v91"), {
+  type:'bar',
+  data:{ labels: D.cartera.topV91.map(c=>c.cli), datasets:[{
+    label:">91 días (M COP)", data: D.cartera.topV91.map(c=>c.v),
+    backgroundColor:"#9C2A28", borderRadius:4
+  }]},
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=>{
+      const item = D.cartera.topV91[c.dataIndex];
+      return [` >91 días: ${fmtM(item.v)}`, ` ${item.pct}% del bucket crítico`];
+    }}}},
+    scales:{ x:{grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)}}, y:{grid:{display:false}, ticks:{font:{size:10}}} }
+  }
+});
+
+// Tabla cartera
+(function(){
+  const tbody = document.querySelector("#cart-table tbody");
+  tbody.innerHTML = D.cartera.top15.map(c => `<tr>
+    <td class="font-semibold navy">${c.cli}</td>
+    <td class="num">${c.v30>0?fmtM(c.v30):'—'}</td>
+    <td class="num">${c.v60>0?fmtM(c.v60):'—'}</td>
+    <td class="num">${c.v90>0?fmtM(c.v90):'—'}</td>
+    <td class="num ${c.v91>0?'delta-neg':''}">${c.v91>0?fmtM(c.v91):'—'}</td>
+    <td class="num">${fmtM(c.total)}</td>
+    <td class="num">${c.pct}%</td>
+  </tr>`).join("");
+})();
+
+document.getElementById("cart-search").addEventListener("input", e=>{
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll("#cart-table tbody tr").forEach(tr => {
+    tr.style.display = tr.cells[0].textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+});
+
+document.getElementById("cart-insights").innerHTML = D.cartera.insights.map(i => `
+  <div class="insight-card ${i.color}">
+    <div class="font-bold ${i.color==='green'?'green':(i.color==='amber'?'amber':'red')} text-sm">${i.lbl}</div>
+    <div class="text-xs gray-d mt-1.5">${i.det}</div>
+  </div>`).join("");
+
+// === Balance trend (liquidez) ===
+new Chart(document.getElementById("chart-balance-trend"), {
+  type:'line',
+  data:{ labels: D.balance.labels, datasets:[
+    { label:"Caja sola", data: D.balance.caja, borderColor: COLORS.green, backgroundColor:'rgba(45,154,110,.08)', tension:0.3, pointRadius:4, pointBackgroundColor:'#fff', pointBorderWidth:2, fill:true },
+    { label:"Total Disponible", data: D.balance.totalDisp, borderColor: COLORS.blue, tension:0.3, pointRadius:4, pointBackgroundColor:'#fff', pointBorderWidth:2 },
+    { label:"Obligaciones Laborales", data: D.balance.obligLab, borderColor: COLORS.red, tension:0.3, pointRadius:4, pointBackgroundColor:'#fff', pointBorderWidth:2, borderDash:[5,5] }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{position:'bottom', labels:{usePointStyle:true, padding:14, font:{size:11}}}, tooltip:{ callbacks:{ label:(c)=>` ${c.dataset.label}: ${fmtM(c.parsed.y)}` } } },
+    scales:{ x:{grid:{display:false}}, y:{grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)}} }
+  }
+});
+
+// === Gastos ===
+let gTopChart, gTrendChart;
+const titles = { costos:"Costos de producción", admon:"Gastos administrativos", ventas:"Gastos de ventas", diversos:"Gastos diversos administrativos" };
+function renderGasto(key){
+  const g = D.gastos[key];
+  const items = [...g.items].sort((a,b) => b[4] - a[4]);
+  const labels = items.map(i => i[0]);
+  const vals = items.map(i => i[4]);
+  const total = g.total;
+  const palette = [COLORS.red, COLORS.navy, COLORS.navy2, COLORS.blue, COLORS.blue, COLORS.amber, COLORS.amber, COLORS.gray, COLORS.gray, COLORS.gray, COLORS.gray, COLORS.gray];
+  if (gTopChart) gTopChart.destroy();
+  gTopChart = new Chart(document.getElementById("chart-gasto-top"), {
+    type:'bar', data:{ labels, datasets:[{ data: vals, backgroundColor: labels.map((_,i)=>palette[i]||COLORS.gray), borderRadius:4 }] },
+    options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=>{
+        const pct = (c.parsed.x / total * 100).toFixed(1);
+        return ` ${fmtM(c.parsed.x)}  (${pct}% del rubro)`;
+      }}}},
+      scales:{ x:{grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)}}, y:{grid:{display:false}, ticks:{font:{size:10.5}}} }
+    }
+  });
+  if (gTrendChart) gTrendChart.destroy();
+  gTrendChart = new Chart(document.getElementById("chart-gasto-trend"), {
+    type:'line', data:{ labels:["Ene 26","Feb 26","Mar 26"], datasets:[
+      { label: titles[key], data: g.mensual, borderColor: COLORS.navy, backgroundColor:'rgba(11,36,71,.08)', tension:0.3, pointRadius:6, pointBackgroundColor:'#fff', pointBorderWidth:2, fill:true }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=>` ${fmtM(c.parsed.y)}` }}},
+      scales:{ x:{grid:{display:false}}, y:{grid:{color:COLORS.grayL}, ticks:{callback:(v)=>fmtM(v)}} }
+    }
+  });
+  document.getElementById("g-title").textContent = `Top conceptos · ${titles[key]}`;
+  document.getElementById("g-total").textContent = `Total Q1: ${fmtM(total)}`;
+  document.getElementById("g-trend-title").textContent = titles[key];
+  document.getElementById("g-tbl-title").textContent = `${titles[key]} · Q1 2026`;
+  document.getElementById("g-insights").innerHTML = g.insights.map(i => `
+    <div class="insight-card ${i.color}">
+      <div class="font-bold ${i.color==='green'?'green':(i.color==='amber'?'amber':'red')} text-xs">${i.lbl}</div>
+      <div class="text-xs gray-d mt-1">${i.txt}</div>
+    </div>`).join("");
+  let cum = 0;
+  const tbody = document.querySelector("#g-table tbody");
+  tbody.innerHTML = items.map((it) => {
+    const pct = (it[4] / total * 100);
+    cum += pct;
+    return `<tr><td class="navy font-semibold">${it[0]}</td><td class="num">${fmtM(it[1])}</td><td class="num">${fmtM(it[2])}</td><td class="num">${fmtM(it[3])}</td><td class="num">${fmtM(it[4])}</td><td class="num">${pct.toFixed(1)}%</td><td class="num gray">${cum.toFixed(1)}%</td></tr>`;
+  }).join("");
+}
+renderGasto("costos");
+document.querySelectorAll("[data-gasto]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-gasto]").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  renderGasto(b.dataset.gasto);
+  document.getElementById("g-search").value = "";
+}));
+document.getElementById("g-search").addEventListener("input", (e) => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll("#g-table tbody tr").forEach(tr => {
+    tr.style.display = tr.cells[0].textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+});
+
+// === Heatmap riesgos ===
+function renderHeatmap(){
+  const cont = document.getElementById("heatmap");
+  let html = '<div style="display:grid;grid-template-columns:35px repeat(5,1fr);gap:2px;">';
+  for (let y = 5; y >= 1; y--){
+    html += `<div class="text-xs gray flex items-center justify-end pr-2" style="font-weight:600;">${y}</div>`;
+    for (let x = 1; x <= 5; x++){
+      const score = x * y;
+      let bg = "#7FC8A9";
+      if (score > 6 && score <= 12) bg = "#F5C56A";
+      else if (score > 12 && score <= 16) bg = "#E89A5B";
+      else if (score > 16) bg = "#D86060";
+      const here = D.riesgos.filter(r => Math.floor(r.x) === x && Math.floor(r.y) === y);
+      const labels = here.map(r => `<div style="font-size:10px;line-height:1.2;font-weight:600;color:${COLORS.navy};">● ${r.name}</div>`).join("");
+      html += `<div class="heat-cell" style="background:${bg};">
+        <div style="padding:6px;text-align:left;width:100%;">${labels || '<span style="opacity:.4;font-size:11px;">'+score+'</span>'}</div>
+      </div>`;
+    }
+  }
+  html += `<div></div>`;
+  for (let x = 1; x <= 5; x++) html += `<div class="text-xs gray text-center mt-1" style="font-weight:600;">${x}</div>`;
+  html += '</div>';
+  html += `<div class="heat-legend">
+    <span class="hl-label">Severidad:</span>
+    <span class="hl-chip" style="background:#7FC8A9;">Bajo (1-6)</span>
+    <span class="hl-chip" style="background:#F5C56A;">Moderado (7-12)</span>
+    <span class="hl-chip" style="background:#E89A5B;">Alto (13-16)</span>
+    <span class="hl-chip" style="background:#D86060;color:white;">Crítico (17-25)</span>
+  </div>`;
+  cont.innerHTML = html;
+}
+renderHeatmap();
+
+// === Navegación ===
+const navItems = document.querySelectorAll(".nav-item");
+let navClickLock = false;
+navItems.forEach(it => it.addEventListener("click", (e) => {
+  e.preventDefault();
+  navItems.forEach(x => x.classList.remove("active"));
+  it.classList.add("active");
+  const t = document.getElementById(it.dataset.target);
+  if (t) {
+    navClickLock = true;
+    t.scrollIntoView({behavior:"smooth", block:"start"});
+    document.querySelector("aside")?.classList.remove("mobile-open");
+    document.querySelector(".mobile-backdrop")?.classList.remove("on");
+    setTimeout(() => { navClickLock = false; }, 800);
+  }
+}));
+const sectionIds = ["apertura","resumen","desempeno","vista1","vista2","vista3","cartera","gastos","liquidez","riesgos","plan"];
+let scrollTicking = false;
+window.addEventListener("scroll", () => {
+  if (navClickLock || scrollTicking) return;
+  scrollTicking = true;
+  requestAnimationFrame(() => {
+    const y = window.scrollY + 120;
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      if (el.offsetTop <= y && el.offsetTop + el.offsetHeight > y) {
+        navItems.forEach(x => x.classList.toggle("active", x.dataset.target === id));
+        break;
+      }
+    }
+    scrollTicking = false;
+  });
+});
+
+// === Filtros top bar — VISTAS REALES ===
+// Cada botón muestra una vista completa y diferente (no solo cambia colores)
+const filterBtns = document.querySelectorAll(".filter-btn[data-view]");
+
+const VIEW_KPIS = {
+  ytd: [
+    { lbl:"INGRESOS YTD", val:"$3,341M", prev:"YTD Abr 25: ~$3,500M", delta:"-4.5%", color:"amber" },
+    { lbl:"RESULT. NETO YTD", val:"-$131M", prev:"YTD Abr 25: -$179M", delta:"+27%", color:"green" },
+    { lbl:"CAJA + INV.", val:"$1,697M", prev:"Mar 26: $1,633M", delta:"+3.9%", color:"green" },
+    { lbl:"CARTERA VENCIDA", val:"100%", prev:"$1,347M / 244 clientes", delta:"21.6% >91d", color:"red" }
+  ],
+  q1: [
+    { lbl:"INGRESOS Q1", val:"$2,579M", prev:"Q1 25: $2,625M", delta:"-1.7%", color:"amber" },
+    { lbl:"MARGEN BRUTO Q1", val:"37.6%", prev:"Q1 25: 42.4%", delta:"-480 pb", color:"red" },
+    { lbl:"RESULT. OPERAC. Q1", val:"+$17.5M", prev:"Q1 25: -$119M", delta:"+$137M", color:"green" },
+    { lbl:"RESULT. NETO Q1", val:"-$33.7M", prev:"Q1 25: -$151.8M", delta:"+78%", color:"green" }
+  ],
+  apr: [
+    { lbl:"INGRESOS ABR", val:"$762M", prev:"Mar 26: $929M", delta:"-18.0%", color:"red" },
+    { lbl:"MARGEN BRUTO ABR", val:"29.7%", prev:"Mar 26: 41.9%", delta:"-1220 pb", color:"red" },
+    { lbl:"RESULT. OPERAC. ABR", val:"-$79M", prev:"Q1 prom: +$5.8M", delta:"Reversión", color:"red" },
+    { lbl:"CAJA ABR", val:"$1,121M", prev:"Mar 26: $1,057M", delta:"+6.0%", color:"green" }
+  ]
+};
+
+const VIEW_TITLES = {
+  ytd: { h1:"FyM · Resultados Q1 2026 + Update Abril", sub:"Vista consolidada · acumulado enero-abril 2026" },
+  q1:  { h1:"FyM · Cierre del Primer Trimestre 2026", sub:"Análisis trimestral · comparativo Q1 2025 vs Q1 2026" },
+  apr: { h1:"FyM · Update Operativo Abril 2026", sub:"Vista táctica · mes solo + comparativos mensuales" }
+};
+
+const VIEW_INSIGHTS = {
+  ytd: [
+    { tag:"+", color:"green", txt:"Resultado neto YTD abril mejora 27% YoY (-$131M vs -$179M en abril 2025)" },
+    { tag:"+", color:"green", txt:"Caja creció +$1,433M en 12 meses; runway estimado ≈ 34 meses" },
+    { tag:"!", color:"amber", txt:"Margen bruto cayó de 42.4% (Q1 25) a 37.6% (Q1 26) y a 29.7% en abril" },
+    { tag:"-", color:"red", txt:"100% de la cartera comercial ($1,347M) está vencida — alerta crítica de Q2" },
+    { tag:"-", color:"red", txt:"Discrepancia ER vs Balance se reduce de $56.5M (Mar) a $33.7M (Abr) — sigue bloqueador" }
+  ],
+  q1: [
+    { tag:"+", color:"green", txt:"Resultado operacional positivo por primera vez: +0.7% margen (+$137M YoY)" },
+    { tag:"+", color:"green", txt:"Pérdida neta se reduce 78% YoY: -$33.7M vs -$151.8M en Q1 2025" },
+    { tag:"!", color:"amber", txt:"Margen bruto cayó de 42.4% a 37.6% (-480 pb): costos producción +6.4%" },
+    { tag:"!", color:"amber", txt:"Ingresos planos (-1.7% YoY) pese a base 2025 deprimida" },
+    { tag:"+", color:"green", txt:"Gastos administrativos -13% YoY ($120M de ahorro estructural)" }
+  ],
+  apr: [
+    { tag:"-", color:"red", txt:"Abril rompió la tendencia: ingresos -11% vs promedio Q1 ($762M vs $860M)" },
+    { tag:"-", color:"red", txt:"Margen bruto se desplomó a 29.7% (vs 37.6% Q1): -790 pb en un mes" },
+    { tag:"-", color:"red", txt:"Resultado operacional volvió a rojo: -$79M en abril solo" },
+    { tag:"+", color:"green", txt:"Caja +$64M en el mes (recaudo Clientes -$72M)" },
+    { tag:"!", color:"amber", txt:"Obligaciones laborales +12% mes a mes ($517M → $578M)" }
+  ]
+};
+
+const VIEW_ESTADO = {
+  ytd: [
+    { dim:"Crecimiento", est:"Plano", color:"amber", det:"Ingresos -4.5% YTD vs 2025" },
+    { dim:"Rentabilidad", est:"Mejora", color:"green", det:"Result. neto YTD +27% vs 2025" },
+    { dim:"Liquidez", est:"Alerta", color:"amber", det:"Corriente 1.39x · meta 1.5x" },
+    { dim:"Cartera", est:"Crítico", color:"red", det:"100% vencida · $291M >91d" }
+  ],
+  q1: [
+    { dim:"Crecimiento", est:"Plano", color:"amber", det:"Ingresos -1.7% YoY" },
+    { dim:"Rentabilidad", est:"Mejora", color:"green", det:"Operacional pasó a positivo" },
+    { dim:"Liquidez", est:"Mejora", color:"green", det:"Caja Q1: +$821M YoY" },
+    { dim:"Eficiencia", est:"Buena", color:"green", det:"Admin -13%, Ventas -57%" }
+  ],
+  apr: [
+    { dim:"Crecimiento", est:"Caída", color:"red", det:"Ingresos -11% vs Q1 mensual" },
+    { dim:"Rentabilidad", est:"Reversión", color:"red", det:"Operacional volvió a -$79M" },
+    { dim:"Liquidez", est:"Sana", color:"green", det:"Caja +$64M por recaudo" },
+    { dim:"Cartera", est:"Crítico", color:"red", det:"100% vencida · top 10 = 46%" }
+  ]
+};
+
+function showToast(msg){
+  let t = document.querySelector(".view-toast");
+  if (!t){ t = document.createElement("div"); t.className="view-toast"; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+function applyView(view){
+  filterBtns.forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  document.body.setAttribute("data-active-view", view);
+  const titleEl = document.querySelector("header h1");
+  const subEl = document.querySelector("header .text-xs.gray");
+  if (titleEl) titleEl.textContent = VIEW_TITLES[view].h1;
+  if (subEl) subEl.textContent = VIEW_TITLES[view].sub.toUpperCase();
+  renderKpiCards("resumen-kpis", VIEW_KPIS[view]);
+  const estCont = document.getElementById("estado-cards");
+  if (estCont) estCont.innerHTML = VIEW_ESTADO[view].map(function(e){
+    var col = e.color === "green" ? "green" : (e.color === "amber" ? "amber" : "red");
+    return '<div class="rounded-lg p-3 bg-gray-xl"><div class="flex items-center justify-between"><div class="text-sm font-bold navy">' + e.dim + '</div><span class="w-3 h-3 rounded-full" style="background:var(--' + e.color + ');"></span></div><div class="text-lg font-bold mt-2 ' + col + '">' + e.est + '</div><div class="text-xs gray mt-1">' + e.det + '</div></div>';
+  }).join("");
+  const insCont = document.getElementById("insights-list");
+  if (insCont) insCont.innerHTML = VIEW_INSIGHTS[view].map(function(i){
+    var col = i.color === "green" ? "green" : (i.color === "amber" ? "amber" : "red");
+    return '<div class="insight-card ' + i.color + '"><div class="flex gap-3"><span class="font-bold ' + col + '">' + i.tag + '</span><span class="text-sm gray-d">' + i.txt + '</span></div></div>';
+  }).join("");
+  if (typeof renderWaterfall === "function"){
+    renderWaterfall(view === "q1" ? "q1" : "ytd");
+    document.querySelectorAll(".er-tab").forEach(function(x){
+      x.classList.toggle("active", x.dataset.er === (view === "q1" ? "q1" : "ytd"));
+    });
+  }
+  // NO mover scroll: el filtro de vista solo reescribe contenido superior;
+  // el usuario debe permanecer exactamente donde estaba leyendo.
+  showToast("Vista activa: " + VIEW_TITLES[view].h1);
+  if (typeof applyEditableOverrides === "function") applyEditableOverrides();
+  try { localStorage.setItem("fym_active_view", view); } catch(e){}
+}
+filterBtns.forEach(b => b.addEventListener("click", () => applyView(b.dataset.view)));
+
+// Aplicar vista guardada (o YTD por defecto)
+const savedView = (function(){ try { return localStorage.getItem("fym_active_view"); } catch(e){ return null; } })() || "ytd";
+applyView(savedView);
+
+
+// === Mobile nav ===
+(function setupMobileNav(){
+  const aside = document.querySelector("aside");
+  if (!aside) return;
+  const burger = document.createElement("button");
+  burger.className = "mobile-burger";
+  burger.setAttribute("aria-label","Abrir menú");
+  burger.innerHTML = "<span></span><span></span><span></span>";
+  document.body.appendChild(burger);
+  const backdrop = document.createElement("div");
+  backdrop.className = "mobile-backdrop";
+  document.body.appendChild(backdrop);
+  burger.addEventListener("click", () => {
+    aside.classList.toggle("mobile-open");
+    backdrop.classList.toggle("on");
+  });
+  backdrop.addEventListener("click", () => {
+    aside.classList.remove("mobile-open");
+    backdrop.classList.remove("on");
+  });
+})();
+
+// === Keyboard shortcuts ===
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  const map = { "1":"apertura","2":"resumen","3":"desempeno","4":"vista1","5":"vista2","6":"vista3","7":"cartera","8":"gastos","9":"liquidez" };
+  if (map[e.key]) {
+    const t = document.getElementById(map[e.key]);
+    if (t) t.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+});
+
+// ============================================================
+// === MODO EDICIÓN sin tocar código (contentEditable + JSON) ===
+// ============================================================
+const LS_KEY = "fym_dashboard_overrides_v6";
+
+function markEditables(){
+  document.querySelectorAll("h2.section-h1").forEach(function(el, i){
+    if (!el.dataset.key) el.dataset.key = "section." + ((el.closest("section") && el.closest("section").id) || i) + ".title";
+    el.setAttribute("data-editable","");
+  });
+  document.querySelectorAll("p.section-sub").forEach(function(el, i){
+    if (!el.dataset.key) el.dataset.key = "section." + ((el.closest("section") && el.closest("section").id) || i) + ".sub";
+    el.setAttribute("data-editable","");
+  });
+  document.querySelectorAll(".vi-title").forEach(function(el, i){
+    if (!el.dataset.key) el.dataset.key = "viewintro." + ((el.closest("section") && el.closest("section").id) || i) + ".title";
+    el.setAttribute("data-editable","");
+  });
+  document.querySelectorAll(".vi-text").forEach(function(el, i){
+    if (!el.dataset.key) el.dataset.key = "viewintro." + ((el.closest("section") && el.closest("section").id) || i) + ".text";
+    el.setAttribute("data-editable","");
+  });
+  // Hero
+  document.querySelectorAll(".hero-h1").forEach(function(el, i){
+    if (!el.dataset.key) el.dataset.key = "hero.title." + i;
+    el.setAttribute("data-editable","");
+  });
+  document.querySelectorAll(".hero-sub").forEach(function(el, i){
+    if (!el.dataset.key) el.dataset.key = "hero.sub." + i;
+    el.setAttribute("data-editable","");
+  });
+  // Insight cards — divs internos
+  document.querySelectorAll(".insight-card").forEach(function(el, i){
+    el.querySelectorAll("div, span").forEach(function(child, j){
+      if (child.children.length === 0 && child.textContent.trim().length > 5){
+        if (!child.dataset.key) child.dataset.key = "insight." + i + "." + j;
+        child.setAttribute("data-editable","");
+      }
+    });
+  });
+}
+
+function getOverrides(){
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); }
+  catch(e){ return {}; }
+}
+function setOverrides(obj){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(obj)); } catch(e){}
+}
+
+function applyEditableOverrides(){
+  markEditables();
+  const ov = getOverrides();
+  document.querySelectorAll("[data-editable][data-key]").forEach(function(el){
+    const k = el.dataset.key;
+    if (ov[k] !== undefined && ov[k] !== null){
+      el.textContent = ov[k];
+    }
+  });
+}
+
+let editMode = false;
+function toggleEditMode(){
+  editMode = !editMode;
+  document.body.classList.toggle("edit-mode", editMode);
+  document.querySelectorAll("[data-editable]").forEach(function(el){
+    el.contentEditable = editMode ? "true" : "false";
+    if (editMode){
+      el.removeEventListener("blur", saveEdit);
+      el.addEventListener("blur", saveEdit);
+    }
+  });
+  const show = editMode ? "" : "none";
+  document.getElementById("edit-export").style.display = show;
+  document.getElementById("edit-import").style.display = show;
+  document.getElementById("edit-reset").style.display = show;
+  const btn = document.getElementById("edit-toggle");
+  if (btn){
+    btn.innerHTML = editMode ? "&#10003; Guardar" : "&#9998; Editar";
+    btn.style.background = editMode ? "var(--green)" : "white";
+    btn.style.color = editMode ? "white" : "var(--gray-d)";
+  }
+  let pill = document.querySelector(".edit-pill");
+  if (!pill){
+    pill = document.createElement("div"); pill.className="edit-pill";
+    pill.textContent = "MODO EDICIÓN — click en cualquier texto resaltado para modificar";
+    document.body.appendChild(pill);
+  }
+  if (!editMode) showToast("Cambios guardados localmente en este navegador");
+}
+
+function saveEdit(e){
+  const el = e.target;
+  if (!el.dataset.key) return;
+  const ov = getOverrides();
+  ov[el.dataset.key] = el.textContent;
+  setOverrides(ov);
+}
+
+function exportContent(){
+  const ov = getOverrides();
+  const full = {};
+  document.querySelectorAll("[data-editable][data-key]").forEach(function(el){
+    full[el.dataset.key] = el.textContent;
+  });
+  const merged = Object.assign({}, full, ov);
+  const blob = new Blob([JSON.stringify(merged, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "FYM_contenido_dashboard.json";
+  a.click();
+  showToast("JSON descargado");
+}
+
+function importContent(input){
+  const f = input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = function(){
+    try {
+      const obj = JSON.parse(r.result);
+      setOverrides(obj);
+      applyEditableOverrides();
+      showToast("Contenido importado — " + Object.keys(obj).length + " campos");
+    } catch(e){
+      alert("Archivo JSON inválido: " + e.message);
+    }
+  };
+  r.readAsText(f);
+  input.value = "";
+}
+
+function resetContent(){
+  if (!confirm("Restablecer todos los textos a los valores originales del dashboard?")) return;
+  try { localStorage.removeItem(LS_KEY); } catch(e){}
+  location.reload();
+}
+
+applyEditableOverrides();
+
+</script>
+
+</body></html>
